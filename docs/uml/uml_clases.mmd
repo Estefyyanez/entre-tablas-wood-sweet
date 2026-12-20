@@ -1,0 +1,114 @@
+classDiagram
+    class Categoria {
+        +int id
+        +str nombre
+        +str slug
+        +str descripcion
+        +int orden
+        +bool activo
+        +__str__() str
+    }
+
+    class Producto {
+        +int id
+        +Categoria categoria
+        +str nombre
+        +str slug
+        +Decimal precio_base
+        +int stock_disponible
+        +int raciones_base
+        +bool es_personalizable
+        +bool activo
+        +__str__() str
+    }
+
+    class Extra {
+        +int id
+        +str nombre
+        +str tipo
+        +Decimal precio
+        +int stock_disponible
+        +bool activo
+        +__str__() str
+    }
+
+    class DisponibilidadFecha {
+        +int id
+        +date fecha
+        +int capacidad_maxima
+        +bool bloqueado
+        +str nota
+    }
+
+    class Pedido {
+        +int id
+        +str codigo
+        +str nombre_cliente
+        +str email_contacto
+        +date fecha_reserva
+        +str franja_horaria
+        +str tamano
+        +int numero_comensales
+        +str estado
+        +Decimal importe_base
+        +Decimal ajuste_tamano
+        +Decimal importe_extras
+        +Decimal importe_total
+        +bool stock_descontado
+        +observaciones str
+    }
+
+    class LineaPedido {
+        +int id
+        +Pedido pedido
+        +Producto producto
+        +int cantidad
+        +Decimal precio_unitario
+        +Decimal subtotal
+    }
+
+    class PedidoExtra {
+        +int id
+        +Pedido pedido
+        +Extra extra
+        +int cantidad
+        +Decimal precio_unitario
+        +Decimal subtotal
+    }
+
+    class PricingService {
+        +calcular_presupuesto(producto, tamano, numero_comensales, cantidad_tablas, extras) PresupuestoDetalle
+    }
+
+    class AvailabilityService {
+        +consultar_disponibilidad_fecha(fecha) EstadoDia
+        +validar_disponibilidad_reserva(fecha, franja) EstadoDia
+        +obtener_calendario_mes(anio, mes) list
+    }
+
+    class OrderService {
+        +generar_codigo_pedido() str
+        +crear_pedido(...) Pedido
+        +cambiar_estado_pedido(pedido_id, nuevo_estado) Pedido
+    }
+
+    class PdfService {
+        +generar_pdf_pedido(pedido) bytes
+    }
+
+    class AnalyticsRepository {
+        +obtener_resumen_por_categoria_sql(fecha_desde, fecha_hasta) list
+        +obtener_metricas_por_estado_sql() list
+        +obtener_totales_globales_sql() dict
+    }
+
+    Categoria "1" --> "0..*" Producto : agrupa
+    Pedido "1" *-- "1..*" LineaPedido : contiene
+    Producto "1" <-- "0..*" LineaPedido : referencia
+    Pedido "1" *-- "0..*" PedidoExtra : incluye
+    Extra "1" <-- "0..*" PedidoExtra : referencia
+    OrderService ..> PricingService : usa
+    OrderService ..> AvailabilityService : valida
+    OrderService ..> Pedido : persiste atomicamente
+    PdfService ..> Pedido : exporta PDF
+    AnalyticsRepository ..> Pedido : consulta SQL JOIN

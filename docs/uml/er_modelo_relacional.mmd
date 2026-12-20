@@ -1,0 +1,90 @@
+erDiagram
+    CATEGORIA ||--o{ PRODUCTO : "contiene"
+    PRODUCTO ||--o{ LINEA_PEDIDO : "referenciada en"
+    PEDIDO ||--|{ LINEA_PEDIDO : "incluye"
+    PEDIDO ||--o{ PEDIDO_EXTRA : "incorpora"
+    EXTRA ||--o{ PEDIDO_EXTRA : "incluido en"
+
+    CATEGORIA {
+        int id PK
+        string nombre UK "NOT NULL"
+        string slug UK "NOT NULL"
+        text descripcion
+        string icono
+        string imagen_destacada
+        int orden "CHECK >= 0"
+        bool activo
+    }
+
+    PRODUCTO {
+        int id PK
+        int categoria_id FK "PROTECT, NOT NULL"
+        string nombre "NOT NULL"
+        string slug UK "NOT NULL"
+        text descripcion
+        decimal precio_base "CHECK >= 0"
+        int stock_disponible "CHECK >= 0"
+        string imagen
+        bool es_personalizable
+        int raciones_base "CHECK >= 1"
+        bool activo
+        datetime creado_en
+    }
+
+    EXTRA {
+        int id PK
+        string nombre UK "NOT NULL"
+        string tipo
+        string descripcion
+        decimal precio "CHECK >= 0"
+        int stock_disponible "CHECK >= 0"
+        bool activo
+    }
+
+    DISPONIBILIDAD_FECHA {
+        int id PK
+        date fecha UK "NOT NULL"
+        int capacidad_maxima "CHECK >= 0"
+        bool bloqueado
+        string nota
+    }
+
+    PEDIDO {
+        int id PK
+        string codigo UK "NOT NULL"
+        string nombre_cliente "NOT NULL"
+        string email_contacto "NOT NULL"
+        string telefono_contacto
+        date fecha_reserva "NOT NULL"
+        string franja_horaria "NOT NULL"
+        string tamano
+        int numero_comensales "CHECK 1..200"
+        string ocasion_especial
+        string estado
+        decimal importe_base "CHECK >= 0"
+        decimal ajuste_tamano "CHECK >= 0"
+        decimal importe_extras "CHECK >= 0"
+        decimal importe_total "CHECK >= 0"
+        bool stock_descontado
+        text observaciones
+        datetime creado_en
+        datetime actualizado_en
+    }
+
+    LINEA_PEDIDO {
+        int id PK
+        int pedido_id FK "CASCADE, NOT NULL"
+        int producto_id FK "PROTECT, NOT NULL"
+        int cantidad "CHECK > 0"
+        decimal precio_unitario "CHECK >= 0"
+        decimal subtotal "CHECK >= 0"
+    }
+
+    PEDIDO_EXTRA {
+        int id PK
+        int pedido_id FK "CASCADE, NOT NULL"
+        int extra_id FK "PROTECT, NOT NULL"
+        int cantidad "CHECK > 0"
+        decimal precio_unitario "CHECK >= 0"
+        decimal subtotal "CHECK >= 0"
+    }

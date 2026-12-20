@@ -1,0 +1,82 @@
+{% extends "app/base.html" %}
+
+{% block title %}Gestión de Pedidos | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Gestión de pedidos y reservas</h1>
+      <p class="section-subtitle">Filtra, ordena, cambia estados con transiciones seguras y descarga PDFs.</p>
+    </div>
+  </div>
+
+  {% include "app/gestion/_nav.html" with seccion="pedidos" %}
+
+  <form method="get" class="card" style="margin-bottom: 1.25rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; align-items: end;">
+      <div class="form-group" style="margin: 0;">
+        <label for="ped-q">Buscar (código, cliente, email)</label>
+        <input id="ped-q" type="search" name="q" value="{{ busqueda }}" class="form-control">
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label for="ped-estado">Estado</label>
+        <select id="ped-estado" name="estado" class="form-control">
+          <option value="">Todos los estados</option>
+          {% for val, label in estados %}
+            <option value="{{ val }}" {% if estado_actual == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label for="ped-orden">Orden</label>
+        <select id="ped-orden" name="orden" class="form-control">
+          <option value="-creado_en" {% if orden_actual == '-creado_en' %}selected{% endif %}>Más recientes</option>
+          <option value="fecha_reserva" {% if orden_actual == 'fecha_reserva' %}selected{% endif %}>Fecha reserva asc.</option>
+          <option value="-importe_total" {% if orden_actual == '-importe_total' %}selected{% endif %}>Mayor importe</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="{% url 'gestion_pedidos' %}" class="btn btn-secondary">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Fecha reserva</th>
+          <th scope="col">Franja</th>
+          <th scope="col">Comensales</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Total</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+          <tr>
+            <td><strong>{{ p.codigo }}</strong></td>
+            <td>{{ p.nombre_cliente }}<br><small>{{ p.email_contacto }}</small></td>
+            <td>{{ p.fecha_reserva|date:"d/m/Y" }}</td>
+            <td>{{ p.franja_horaria }}</td>
+            <td>{{ p.numero_comensales }}</td>
+            <td><span class="badge badge-madera">{{ p.get_estado_display }}</span></td>
+            <td style="white-space: nowrap; font-variant-numeric: tabular-nums;"><strong>{{ p.importe_total }} €</strong></td>
+            <td style="display: flex; gap: 0.4rem; flex-wrap: wrap; white-space: nowrap;">
+              <a class="btn btn-secondary btn-sm" href="{% url 'gestion_pedido_detalle' p.id %}">Gestionar</a>
+              <a class="btn btn-oliva btn-sm" href="{% url 'pedido_pdf' p.codigo %}">PDF</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">No hay pedidos que coincidan con los filtros.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "app/base.html" %}
+
+{% block title %}Contacto | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="configurator-layout">
+    <div class="card">
+      <h1 class="section-title" style="margin-bottom: 0.4rem;">Contacto</h1>
+      <p class="section-subtitle" style="margin-bottom: 1.25rem;">
+        Formulario demostrativo para consultas de eventos, intolerancias o encargos especiales.
+      </p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="field-error" role="alert">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Enviar consulta demostrativa</button>
+      </form>
+    </div>
+
+    <aside class="card">
+      <span class="badge badge-madera">Información demostrativa</span>
+      <h2 style="font-family: var(--font-serif); margin: 0.6rem 0 0.5rem;">ENTRE TABLAS | by Wood &amp; Sweet</h2>
+      <p style="color: var(--chocolate-suave);">
+        Este apartado utiliza datos de contacto ficticios para la demostración académica (UF2405/UF2406).
+      </p>
+      <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem;">
+        <li><strong>Correo demo:</strong> contacto.demo@entretablas.example</li>
+        <li><strong>Horario de atención simulado:</strong> Lunes a Sábado · 09:30 a 20:00</li>
+        <li><strong>Antelación recomendada:</strong> 24h - 72h según evento</li>
+        <li><strong>Zona de demostración:</strong> Entorno local / Render</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}

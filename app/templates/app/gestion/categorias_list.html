@@ -1,0 +1,56 @@
+{% extends "app/base.html" %}
+
+{% block title %}Gestión de Categorías | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Gestión de categorías</h1>
+      <p class="section-subtitle">Organiza las líneas del catálogo gastronómico.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'gestion_categoria_crear' %}">+ Nueva categoría</a>
+  </div>
+
+  {% include "app/gestion/_nav.html" with seccion="categorias" %}
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Orden</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Slug</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categorias %}
+          <tr>
+            <td>{{ cat.orden }}</td>
+            <td><strong>{{ cat.nombre }}</strong></td>
+            <td><code>{{ cat.slug }}</code></td>
+            <td>
+              {% if cat.activo %}
+                <span class="badge badge-oliva">Activa</span>
+              {% else %}
+                <span class="badge badge-neutro">Inactiva</span>
+              {% endif %}
+            </td>
+            <td style="display: flex; gap: 0.45rem;">
+              <a class="btn btn-secondary btn-sm" href="{% url 'gestion_categoria_editar' cat.id %}">Editar</a>
+              <form method="post" action="{% url 'gestion_categoria_eliminar' cat.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Eliminar / Desactivar</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No hay categorías creadas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

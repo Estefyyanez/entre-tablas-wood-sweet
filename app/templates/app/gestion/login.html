@@ -1,0 +1,33 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}Acceso Panel de Gestión | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block" style="max-width: 500px;">
+  <div class="card">
+    <div style="text-align: center; margin-bottom: 1rem;">
+      <img src="{% static 'app/img/logo_ws.png' %}" alt="Wood & Sweet" width="64" height="64" style="margin-inline: auto;">
+      <h1 class="section-title" style="font-size: 1.9rem; margin-top: 0.5rem;">Mi Gestión</h1>
+      <p class="section-subtitle">Área privada protegida para administración de ENTRE TABLAS.</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="form-group">
+        <label for="id_username">Usuario de gestión</label>
+        <input id="id_username" type="text" name="username" class="form-control" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="id_password">Contraseña</label>
+        <input id="id_password" type="password" name="password" class="form-control" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar al panel</button>
+    </form>
+    <p class="form-help" style="margin-top: 1rem; text-align: center;">
+      Las cuentas autorizadas se configuran mediante variables de entorno o el comando administrativo de Django.
+    </p>
+  </div>
+</div>
+{% endblock %}

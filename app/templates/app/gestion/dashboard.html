@@ -1,0 +1,182 @@
+{% extends "app/base.html" %}
+
+{% block title %}Panel de Gestión | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Panel privado de gestión</h1>
+      <p class="section-subtitle">
+        Control de pedidos, stock, calendario y analítica ejecutada mediante SQL parametrizado sobre SQLite.
+      </p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{% url 'gestion_producto_crear' %}">+ Nuevo producto</a>
+  </div>
+
+  {% include "app/gestion/_nav.html" with seccion="dashboard" %}
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="badge badge-oliva">Pedidos activos</span>
+      <div class="kpi-value">{{ totales.pedidos_activos }}</div>
+      <small>De {{ totales.total_pedidos }} totales ({{ totales.pedidos_cancelados }} cancelados)</small>
+    </div>
+    <div class="kpi-card">
+      <span class="badge badge-burdeos">Importe total simulado</span>
+      <div class="kpi-value">{{ totales.facturacion_simulada }} €</div>
+      <small>Ticket medio: {{ totales.ticket_medio }} € (sin cobro real)</small>
+    </div>
+    <div class="kpi-card">
+      <span class="badge badge-madera">Stock disponible</span>
+      <div class="kpi-value">{{ stock_total_unidades }}</div>
+      <small>En {{ productos_activos_total }} propuestas activas</small>
+    </div>
+    <div class="kpi-card">
+      <span class="badge badge-neutro">Comensales atendidos</span>
+      <div class="kpi-value">{{ totales.comensales_totales }}</div>
+      <small>Suma de comensales en pedidos activos</small>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+    <section class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Actividad próximos 7 días</h2>
+      <p class="section-subtitle">Reservas activas agrupadas por fecha.</p>
+      <div class="chart-bars" role="img" aria-label="Gráfico de barras de reservas en los próximos 7 días">
+        {% for d in actividad_7d %}
+          <div class="chart-bar-col">
+            <span style="font-size: 0.78rem; font-weight: 700;">{{ d.num_pedidos }}</span>
+            <div
+              class="chart-bar-fill"
+              style="height: {% widthratio d.num_pedidos max_pedidos_graf 100 %}%;"
+              title="{{ d.etiqueta }}: {{ d.num_pedidos }} pedido(s), {{ d.total_dia }} €"
+            ></div>
+            <span style="font-size: 0.75rem; color: var(--chocolate-suave);">{{ d.etiqueta }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Pedidos por estado (SQL COUNT / SUM)</h2>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Estado</th>
+              <th scope="col">Cantidad</th>
+              <th scope="col">Importe</th>
+              <th scope="col">Ticket medio</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in metricas_estados %}
+              <tr>
+                <td><span class="badge badge-madera">{{ row.estado_label }}</span></td>
+                <td>{{ row.cantidad }}</td>
+                <td>{{ row.importe_acumulado }} €</td>
+                <td>{{ row.importe_medio }} €</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4">No hay pedidos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom: 1.5rem;">
+    <h2 style="font-family: var(--font-serif); margin-top: 0;">
+      Informe SQL JOIN por categoría (COUNT, SUM y AVG)
+    </h2>
+    <p class="section-subtitle" style="margin-bottom: 0.85rem;">
+      Consulta SQL parametrizada uniendo <code>app_categoria</code>, <code>app_producto</code>,
+      <code>app_lineapedido</code> y <code>app_pedido</code> (excluyendo cancelados).
+    </p>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Categoría</th>
+            <th scope="col">Pedidos distintos (COUNT)</th>
+            <th scope="col">Unidades (SUM)</th>
+            <th scope="col">Importe simulado (SUM)</th>
+            <th scope="col">Ticket medio (AVG)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in resumen_categorias %}
+            <tr>
+              <td><strong>{{ c.categoria_nombre }}</strong></td>
+              <td>{{ c.total_pedidos }}</td>
+              <td>{{ c.unidades_vendidas }}</td>
+              <td>{{ c.importe_simulado }} €</td>
+              <td>{{ c.ticket_medio }} €</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">Todavía no hay ventas simuladas registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+    <section class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Próximas reservas</h2>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in reservas_proximas %}
+              <tr>
+                <td><a href="{% url 'gestion_pedido_detalle' p.id %}">{{ p.codigo }}</a></td>
+                <td>{{ p.fecha_reserva|date:"d/m/Y" }}</td>
+                <td>{{ p.nombre_cliente }}</td>
+                <td><span class="badge badge-oliva">{{ p.get_estado_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4">No hay reservas próximas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Alertas de stock (&le; 6 ud.)</h2>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col">Stock</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prod in productos_bajo_stock %}
+              <tr>
+                <td>{{ prod.nombre }}</td>
+                <td><span class="badge badge-burdeos">{{ prod.stock_disponible }}</span></td>
+                <td><a class="btn btn-secondary btn-sm" href="{% url 'gestion_producto_editar' prod.id %}">Reponer</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3">Todos los productos tienen stock holgado.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

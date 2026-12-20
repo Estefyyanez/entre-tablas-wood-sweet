@@ -1,0 +1,35 @@
+{% extends "app/base.html" %}
+
+{% block title %}Consultar mi pedido | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block" style="max-width: 640px;">
+  <div class="card">
+    <h1 class="section-title" style="margin-bottom: 0.4rem;">Consultar mi pedido</h1>
+    <p class="section-subtitle" style="margin-bottom: 1.3rem;">
+      Por protección de datos, introduce tu código único de solicitud y el correo electrónico utilizado al reservar.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.codigo.id_for_label }}">{{ form.codigo.label }}</label>
+        {{ form.codigo }}
+        {% if form.codigo.errors %}
+          <div class="field-error" role="alert">{{ form.codigo.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.email_contacto.id_for_label }}">{{ form.email_contacto.label }}</label>
+        {{ form.email_contacto }}
+        {% if form.email_contacto.errors %}
+          <div class="field-error" role="alert">{{ form.email_contacto.errors }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary">Ver resumen y descargar PDF</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

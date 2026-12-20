@@ -1,0 +1,107 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}Nuestras propuestas | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Nuestras propuestas</h1>
+      <p class="section-subtitle">
+        Catálogo demostrativo de ENTRE TABLAS | by Wood &amp; Sweet. Las imágenes generadas se identifican como ilustrativas y los precios son orientativos de demostración.
+      </p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'personalizar' %}">Personalizar desde cero</a>
+  </div>
+
+  <form method="get" class="card" style="margin-bottom: 1.75rem;" role="search" aria-label="Filtrar propuestas del catálogo">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; align-items: end;">
+      <div class="form-group" style="margin: 0;">
+        <label for="filtro-q">Buscar propuesta</label>
+        <input
+          id="filtro-q"
+          type="search"
+          name="q"
+          value="{{ busqueda }}"
+          class="form-control"
+          placeholder="Ej. ibérica, brunch, fruta, oreo..."
+        >
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label for="filtro-categoria">Categoría</label>
+        <select id="filtro-categoria" name="categoria" class="form-control">
+          <option value="">Todas las categorías</option>
+          {% for cat in categorias %}
+            <option value="{{ cat.slug }}" {% if categoria_actual == cat.slug %}selected{% endif %}>
+              {{ cat.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label for="filtro-orden">Ordenar por</label>
+        <select id="filtro-orden" name="orden" class="form-control">
+          <option value="categoria" {% if orden_actual == 'categoria' %}selected{% endif %}>Categoría</option>
+          <option value="precio_asc" {% if orden_actual == 'precio_asc' %}selected{% endif %}>Precio: menor a mayor</option>
+          <option value="precio_desc" {% if orden_actual == 'precio_desc' %}selected{% endif %}>Precio: mayor a menor</option>
+          <option value="nombre" {% if orden_actual == 'nombre' %}selected{% endif %}>Nombre A-Z</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary">Aplicar</button>
+        <a href="{% url 'catalogo' %}" class="btn btn-secondary">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  {% if productos %}
+    <div class="grid-cards">
+      {% for prod in productos %}
+        <article class="product-card">
+          <div class="product-img-wrap">
+            <img
+              src="{% static prod.imagen %}"
+              alt="{% if 'real_' in prod.imagen %}Fotografía real de {{ prod.nombre }}{% else %}Imagen ilustrativa de presentación para {{ prod.nombre }}{% endif %}"
+            >
+            <span class="img-origin-pill">
+              {% if 'real_' in prod.imagen %}Fotografía real W&amp;S{% else %}Imagen ilustrativa{% endif %}
+            </span>
+          </div>
+          <div class="product-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="badge badge-madera">{{ prod.categoria.nombre }}</span>
+              {% if prod.stock_disponible > 0 %}
+                <span class="badge badge-oliva">Stock: {{ prod.stock_disponible }}</span>
+              {% else %}
+                <span class="badge badge-burdeos">Sin stock</span>
+              {% endif %}
+            </div>
+            <h3>{{ prod.nombre }}</h3>
+            <p style="font-size: 0.92rem; color: var(--chocolate-suave); margin: 0;">
+              {{ prod.descripcion }}
+            </p>
+            <p style="font-size: 0.84rem; color: var(--madera-oscura); margin: 0;">
+              Base recomendada: {{ prod.raciones_base }} persona(s) · Tamaños S / M / L
+            </p>
+            <div class="product-footer">
+              <span class="price-tag">{{ prod.precio_base }} €</span>
+              {% if prod.stock_disponible > 0 %}
+                <a class="btn btn-primary btn-sm" href="{% url 'personalizar' %}?producto={{ prod.id }}">
+                  Personalizar
+                </a>
+              {% else %}
+                <span class="badge badge-neutro">No disponible</span>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <p style="margin: 0;">No se han encontrado propuestas que coincidan con tu búsqueda.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

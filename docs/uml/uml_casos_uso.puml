@@ -1,0 +1,43 @@
+@startuml uml_casos_uso
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Cliente" as Cliente
+actor "Administrador\n(Staff Wood & Sweet)" as Admin
+
+rectangle "ENTRE TABLAS | by Wood & Sweet" {
+  usecase "UC-01 Consultar catálogo\ny filtrar propuestas" as UC01
+  usecase "UC-02 Consultar calendario\nde disponibilidad" as UC02
+  usecase "UC-03 Personalizar tabla\ny calcular presupuesto" as UC03
+  usecase "UC-04 Reservar fecha y\ncrear solicitud de pedido" as UC04
+  usecase "UC-05 Consultar pedido propio\ny descargar comprobante PDF" as UC05
+
+  usecase "UC-06 Iniciar sesión en\npanel privado" as UC06
+  usecase "UC-07 Gestionar productos,\ncategorías y extras (CRUD)" as UC07
+  usecase "UC-08 Configurar cupos y\nbloqueos de fechas" as UC08
+  usecase "UC-09 Gestionar pedidos y\ntransiciones de estado" as UC09
+  usecase "UC-10 Consultar estadísticas\ny agregaciones SQL" as UC10
+}
+
+Cliente --> UC01
+Cliente --> UC02
+Cliente --> UC03
+Cliente --> UC04
+Cliente --> UC05
+
+UC03 ..> UC01 : <<include>>
+UC04 ..> UC02 : <<include>>
+UC04 ..> UC03 : <<include>>
+
+Admin --> UC06
+Admin --> UC07
+Admin --> UC08
+Admin --> UC09
+Admin --> UC10
+Admin --> UC05
+
+UC07 ..> UC06 : <<include>>
+UC08 ..> UC06 : <<include>>
+UC09 ..> UC06 : <<include>>
+UC10 ..> UC06 : <<include>>
+@enduml

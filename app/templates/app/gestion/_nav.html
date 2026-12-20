@@ -1,0 +1,12 @@
+<div class="admin-subnav" role="navigation" aria-label="Menú del panel privado de gestión">
+  <a href="{% url 'gestion_dashboard' %}" {% if seccion == 'dashboard' %}class="active"{% endif %}>Resumen y SQL</a>
+  <a href="{% url 'gestion_pedidos' %}" {% if seccion == 'pedidos' %}class="active"{% endif %}>Pedidos</a>
+  <a href="{% url 'gestion_productos' %}" {% if seccion == 'productos' %}class="active"{% endif %}>Productos</a>
+  <a href="{% url 'gestion_categorias' %}" {% if seccion == 'categorias' %}class="active"{% endif %}>Categorías</a>
+  <a href="{% url 'gestion_extras' %}" {% if seccion == 'extras' %}class="active"{% endif %}>Extras</a>
+  <a href="{% url 'gestion_disponibilidad' %}" {% if seccion == 'disponibilidad' %}class="active"{% endif %}>Disponibilidad</a>
+  <form method="post" action="{% url 'gestion_logout' %}" style="margin-left: auto;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-secondary btn-sm">Cerrar sesión ({{ request.user.username }})</button>
+  </form>
+</div>

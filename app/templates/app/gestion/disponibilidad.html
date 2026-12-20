@@ -1,0 +1,76 @@
+{% extends "app/base.html" %}
+
+{% block title %}Gestión de Disponibilidad | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Disponibilidad y cupos diarios</h1>
+      <p class="section-subtitle">Configura bloqueos puntuales o límites de reservas por jornada.</p>
+    </div>
+  </div>
+
+  {% include "app/gestion/_nav.html" with seccion="disponibilidad" %}
+
+  <div class="configurator-layout">
+    <div class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Reglas de fechas configuradas</h2>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Capacidad máx.</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Nota</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reglas %}
+              <tr>
+                <td><strong>{{ r.fecha|date:"d/m/Y" }}</strong></td>
+                <td>{{ r.capacidad_maxima }}</td>
+                <td>
+                  {% if r.bloqueado %}
+                    <span class="badge badge-burdeos">Bloqueada</span>
+                  {% else %}
+                    <span class="badge badge-oliva">Abierta</span>
+                  {% endif %}
+                </td>
+                <td>{{ r.nota|default:"-" }}</td>
+                <td>
+                  <form method="post" action="{% url 'gestion_disponibilidad_eliminar' r.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Quitar</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No hay reglas específicas; aplica el cupo general por defecto.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Añadir o actualizar fecha</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="field-error" role="alert">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Guardar regla de fecha</button>
+      </form>
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+# Entorno virtual y variables locales
+.venv/
+venv/
+.env
+*.env.local
+
+# Base de datos SQLite local (evitar subir datos de prueba o privados)
+db.sqlite3
+*.sqlite3-journal
+
+# Logs y archivos temporales
+logs/
+*.log
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+staticfiles/
+media/
+
+# Sistema e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Carpeta de exportacion GitHub y capturas locales
+ENTRE_TABLAS_PARA_GITHUB/

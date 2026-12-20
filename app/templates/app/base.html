@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ENTRE TABLAS | by Wood &amp; Sweet{% endblock %}</title>
+  <meta name="description" content="ENTRE TABLAS | by Wood & Sweet — Plataforma demostrativa para personalizar tablas gourmet, consultar disponibilidad y gestionar pedidos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'app/css/styles.css' %}">
+  <script src="{% static 'app/js/app.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar" aria-label="Navegación principal">
+        <a class="brand-link" href="{% url 'inicio' %}">
+          <img
+            class="brand-logo"
+            src="{% static 'app/img/logo_ws.png' %}"
+            alt="Logotipo original de Wood & Sweet - Sabores y Momentos"
+            width="54"
+            height="54"
+          >
+          <span class="brand-text">
+            <span class="brand-title">ENTRE TABLAS</span>
+            <span class="brand-subtitle">by Wood &amp; Sweet</span>
+          </span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          data-nav-toggle
+          aria-expanded="false"
+          aria-controls="main-nav"
+        >
+          Menú
+        </button>
+
+        <ul id="main-nav" class="nav-links">
+          <li>
+            <a href="{% url 'inicio' %}" {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}>Inicio</a>
+          </li>
+          <li>
+            <a href="{% url 'catalogo' %}" {% if request.resolver_match.url_name == 'catalogo' %}aria-current="page"{% endif %}>Nuestras propuestas</a>
+          </li>
+          <li>
+            <a href="{% url 'personalizar' %}" {% if request.resolver_match.url_name == 'personalizar' %}aria-current="page"{% endif %}>Personaliza tu tabla</a>
+          </li>
+          <li>
+            <a href="{% url 'reservar' %}" {% if request.resolver_match.url_name == 'reservar' %}aria-current="page"{% endif %}>Reserva tu fecha</a>
+          </li>
+          <li>
+            <a href="{% url 'consultar_pedido' %}" {% if request.resolver_match.url_name == 'consultar_pedido' %}aria-current="page"{% endif %}>Mi pedido</a>
+          </li>
+          <li>
+            <a href="{% url 'sobre_marca' %}" {% if request.resolver_match.url_name == 'sobre_marca' %}aria-current="page"{% endif %}>Sobre Wood &amp; Sweet</a>
+          </li>
+          <li>
+            <a href="{% url 'contacto' %}" {% if request.resolver_match.url_name == 'contacto' %}aria-current="page"{% endif %}>Contacto</a>
+          </li>
+          <li>
+            <a class="nav-cta" href="{% url 'gestion_dashboard' %}">Mi Gestión</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal" tabindex="-1">
+    {% if messages %}
+      <div class="container messages-stack" role="status" aria-live="polite">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong style="font-family: var(--font-serif); font-size: 1.4rem;">ENTRE TABLAS | by Wood &amp; Sweet</strong>
+          <p>
+            <em>"Momentos que se saborean"</em>. Plataforma demostradora para personalizar tablas gourmet,
+            consultar disponibilidad y gestionar reservas de forma organizada.
+          </p>
+          <p style="font-size: 0.85rem; color: #f4d2a5;">
+            Aviso demostrativo: Proyecto académico UF2405/UF2406 sin pasarela de pago ni pedidos comerciales reales.
+          </p>
+        </div>
+        <div>
+          <strong>Secciones</strong>
+          <ul style="list-style: none; padding: 0; margin: 0.5rem 0 0;">
+            <li><a href="{% url 'catalogo' %}">Nuestras propuestas</a></li>
+            <li><a href="{% url 'personalizar' %}">Personaliza tu tabla</a></li>
+            <li><a href="{% url 'reservar' %}">Reserva tu fecha</a></li>
+            <li><a href="{% url 'consultar_pedido' %}">Consultar mi pedido</a></li>
+          </ul>
+        </div>
+        <div>
+          <strong>Identidad y Gestión</strong>
+          <ul style="list-style: none; padding: 0; margin: 0.5rem 0 0;">
+            <li><a href="{% url 'sobre_marca' %}">Sobre Wood &amp; Sweet</a></li>
+            <li><a href="{% url 'contacto' %}">Contacto demostrativo</a></li>
+            <li><a href="{% url 'gestion_dashboard' %}">Panel privado de gestión</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Material visual original cedido por Wood &amp; Sweet — Sabores y Momentos.</span>
+        <span>Entorno demostrativo Django + SQLite · WCAG 2.1 AA</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

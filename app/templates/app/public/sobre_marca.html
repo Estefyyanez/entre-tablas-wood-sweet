@@ -1,0 +1,89 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}Sobre Wood &amp; Sweet | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="hero-grid" style="margin-bottom: 2rem;">
+    <div>
+      <span class="badge badge-madera">Identidad original</span>
+      <h1 class="section-title" style="margin-top: 0.45rem;">Wood &amp; Sweet — Sabores y Momentos</h1>
+      <p>
+        <strong>Wood &amp; Sweet</strong> es un proyecto gastronómico artesanal centrado en el cuidado
+        del detalle: tablas saladas, brunch personalizados, arreglos de fruta fresca y propuestas dulces
+        para celebraciones inolvidables.
+      </p>
+      <p>
+        Con <strong>ENTRE TABLAS</strong>, esa propuesta artesanal incorpora herramientas digitales de
+        personalización paso a paso, agenda con control real de cupos diarios, cálculo transparente en
+        servidor y comprobantes PDF descargables sobre base de datos relacional SQLite.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'personalizar' %}">Personalizar una tabla</a>
+        <a class="btn btn-secondary" href="{% url 'catalogo' %}">Ver propuestas</a>
+      </div>
+    </div>
+    <div style="text-align: center;">
+      <img
+        src="{% static 'app/img/logo_ws_variantes.jpeg' %}"
+        alt="Variantes del logotipo original de Wood & Sweet Sabores y Momentos"
+        style="border-radius: 16px; margin-inline: auto; max-height: 340px; object-fit: contain; background: #fff; padding: 0.9rem; border: 1px solid var(--borde);"
+      >
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 2rem;">
+    <h2 class="section-title" style="font-size: 1.85rem; margin-bottom: 0.35rem;">Presentación audiovisual real</h2>
+    <p class="section-subtitle" style="margin-bottom: 1rem;">
+      Material audiovisual original de Wood &amp; Sweet integrado en la plataforma.
+    </p>
+    <video
+      controls
+      preload="metadata"
+      poster="{% static 'app/img/real_tabla_gourmet_14.jpg' %}"
+      style="width: 100%; max-height: 480px; border-radius: 14px; background: #1e120a;"
+      aria-label="Vídeo de presentación de elaboraciones de Wood & Sweet"
+    >
+      <source src="{% static 'app/media/wood_and_sweet_presentacion.mp4' %}" type="video/mp4">
+      Tu navegador no admite reproducción de vídeo HTML5.
+    </video>
+  </div>
+
+  <div class="section-header">
+    <div>
+      <h2 class="section-title" style="margin-bottom: 0.25rem;">Galería seleccionada de elaboraciones reales</h2>
+      <p class="section-subtitle">Selección cuidada de fotografías reales de Wood &amp; Sweet sin fondos distractores.</p>
+    </div>
+  </div>
+  <div class="grid-cards">
+    <figure class="card" style="margin: 0;">
+      <div class="product-img-wrap" style="border-radius: 12px;">
+        <img src="{% static 'app/img/real_tabla_gourmet_14.jpg' %}" alt="Tabla gourmet artesanal Wood & Sweet con flor de chorizo ibérico y quesos">
+        <span class="img-origin-pill">Fotografía real W&amp;S</span>
+      </div>
+      <figcaption style="margin-top: 0.7rem; font-size: 0.92rem; color: var(--chocolate-suave);">
+        Tabla gourmet clásica con flor de chorizo ibérico, quesos curados, uvas y romero fresco.
+      </figcaption>
+    </figure>
+    <figure class="card" style="margin: 0;">
+      <div class="product-img-wrap" style="border-radius: 12px;">
+        <img src="{% static 'app/img/real_tabla_salada_11.jpg' %}" alt="Tabla salada artesanal Wood & Sweet sobre mantel burdeos">
+        <span class="img-origin-pill">Fotografía real W&amp;S</span>
+      </div>
+      <figcaption style="margin-top: 0.7rem; font-size: 0.92rem; color: var(--chocolate-suave);">
+        Tabla salada especial con selección de quesos, embutidos, aceitunas, almendras y mermelada.
+      </figcaption>
+    </figure>
+    <figure class="card" style="margin: 0;">
+      <div class="product-img-wrap" style="border-radius: 12px;">
+        <img src="{% static 'app/img/real_fruta_bandeja_8.jpg' %}" alt="Bandeja geométrica de fruta fresca Wood & Sweet sobre lino blanco">
+        <span class="img-origin-pill">Fotografía real W&amp;S</span>
+      </div>
+      <figcaption style="margin-top: 0.7rem; font-size: 0.92rem; color: var(--chocolate-suave);">
+        Bandeja artesanal de fruta fresca laminada con fresas, arándanos, uvas, melón y cítricos.
+      </figcaption>
+    </figure>
+  </div>
+</div>
+{% endblock %}

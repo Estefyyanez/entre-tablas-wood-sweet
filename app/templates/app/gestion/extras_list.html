@@ -1,0 +1,58 @@
+{% extends "app/base.html" %}
+
+{% block title %}Gestión de Extras | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Gestión de extras y complementos</h1>
+      <p class="section-subtitle">Ingredientes adicionales, postres y opciones de presentación.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'gestion_extra_crear' %}">+ Nuevo extra</a>
+  </div>
+
+  {% include "app/gestion/_nav.html" with seccion="extras" %}
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Precio</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ext in extras %}
+          <tr>
+            <td><strong>{{ ext.nombre }}</strong></td>
+            <td>{{ ext.get_tipo_display }}</td>
+            <td>{{ ext.precio }} €</td>
+            <td>{{ ext.stock_disponible }}</td>
+            <td>
+              {% if ext.activo %}
+                <span class="badge badge-oliva">Activo</span>
+              {% else %}
+                <span class="badge badge-neutro">Inactivo</span>
+              {% endif %}
+            </td>
+            <td style="display: flex; gap: 0.45rem;">
+              <a class="btn btn-secondary btn-sm" href="{% url 'gestion_extra_editar' ext.id %}">Editar</a>
+              <form method="post" action="{% url 'gestion_extra_eliminar' ext.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Eliminar / Desactivar</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No hay extras registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

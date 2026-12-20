@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant Vista as "personalizar_view (views.py)"
+    participant Form as "PersonalizadorPedidoForm"
+    participant OrderSvc as "order_service.crear_pedido"
+    participant AvailSvc as "availability_service"
+    participant PriceSvc as "pricing_service"
+    participant DB as "SQLite (transaction.atomic)"
+    participant PdfSvc as "pdf_service.generar_pdf_pedido"
+
+    Cliente->>Vista: POST /personalizar/ (seleccion, fecha, extras, datos)
+    Vista->>Form: is_valid()
+    alt Datos de formulario invalidos
+        Form-->>Vista: errores de campo
+        Vista-->>Cliente: HTTP 200 con errores accesibles
+    else Formulario valido
+        Vista->>OrderSvc: crear_pedido(...)
+        activate OrderSvc
+        OrderSvc->>AvailSvc: validar_disponibilidad_reserva(fecha, franja)
+        alt Fecha bloqueada o cupo completo
+            AvailSvc-->>OrderSvc: ReservaNoDisponibleError
+            OrderSvc-->>Vista: ReservaNoDisponibleError
+            Vista-->>Cliente: Mensaje de error controlado (sin cambios en BD)
+        else Fecha disponible
+            OrderSvc->>DB: SELECT ... FOR UPDATE Producto y Extras
+            alt Stock insuficiente
+                OrderSvc-->>Vista: StockInsuficienteError (rollback)
+                Vista-->>Cliente: Mensaje amigable sin descontar stock
+            else Stock suficiente
+                OrderSvc->>PriceSvc: calcular_presupuesto(...)
+                PriceSvc-->>OrderSvc: PresupuestoDetalle verificado
+                OrderSvc->>DB: INSERT Pedido, LineaPedido, PedidoExtra + UPDATE stock
+                DB-->>OrderSvc: COMMIT
+                OrderSvc-->>Vista: Pedido creado (codigo unico)
+                deactivate OrderSvc
+                Vista-->>Cliente: HTTP 302 Redirect -> /pedido/{codigo}/ (PRG)
+                Cliente->>Vista: GET /pedido/{codigo}/pdf/
+                Vista->>PdfSvc: generar_pdf_pedido(pedido)
+                PdfSvc-->>Cliente: Descarga PDF (application/pdf)
+            end
+        end
+    end

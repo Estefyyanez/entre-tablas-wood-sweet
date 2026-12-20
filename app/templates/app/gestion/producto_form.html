@@ -1,0 +1,30 @@
+{% extends "app/base.html" %}
+
+{% block title %}{% if modo == 'crear' %}Nuevo producto{% else %}Editar producto{% endif %} | Gestión{% endblock %}
+
+{% block content %}
+<div class="container section-block" style="max-width: 760px;">
+  {% include "app/gestion/_nav.html" with seccion="productos" %}
+  <div class="card">
+    <h1 class="section-title" style="margin-bottom: 1rem;">
+      {% if modo == 'crear' %}Alta de nuevo producto{% else %}Editar producto: {{ producto.nombre }}{% endif %}
+    </h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="field-error" role="alert">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <div style="display: flex; gap: 0.75rem;">
+        <button type="submit" class="btn btn-primary">Guardar producto</button>
+        <a class="btn btn-secondary" href="{% url 'gestion_productos' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

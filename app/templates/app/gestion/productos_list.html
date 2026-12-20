@@ -1,0 +1,94 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}Gestión de Productos | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Gestión de productos y stock</h1>
+      <p class="section-subtitle">Alta, edición, búsqueda, filtros y desactivación segura.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'gestion_producto_crear' %}">+ Nuevo producto</a>
+  </div>
+
+  {% include "app/gestion/_nav.html" with seccion="productos" %}
+
+  <form method="get" class="card" style="margin-bottom: 1.25rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; align-items: end;">
+      <div class="form-group" style="margin: 0;">
+        <label for="gp-q">Buscar producto</label>
+        <input id="gp-q" type="search" name="q" value="{{ busqueda }}" class="form-control">
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label for="gp-cat">Categoría</label>
+        <select id="gp-cat" name="categoria" class="form-control">
+          <option value="">Todas</option>
+          {% for c in categorias %}
+            <option value="{{ c.slug }}" {% if categoria_actual == c.slug %}selected{% endif %}>{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label for="gp-orden">Orden</label>
+        <select id="gp-orden" name="orden" class="form-control">
+          <option value="categoria" {% if orden_actual == 'categoria' %}selected{% endif %}>Categoría</option>
+          <option value="stock" {% if orden_actual == 'stock' %}selected{% endif %}>Menor stock primero</option>
+          <option value="precio_asc" {% if orden_actual == 'precio_asc' %}selected{% endif %}>Precio ascendente</option>
+          <option value="precio_desc" {% if orden_actual == 'precio_desc' %}selected{% endif %}>Precio descendente</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="{% url 'gestion_productos' %}" class="btn btn-secondary">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Imagen</th>
+          <th scope="col">Producto</th>
+          <th scope="col">Categoría</th>
+          <th scope="col">Precio base</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in productos %}
+          <tr>
+            <td>
+              <img src="{% static prod.imagen %}" alt="{{ prod.nombre }}" width="56" height="42" style="border-radius: 6px; object-fit: cover;">
+            </td>
+            <td><strong>{{ prod.nombre }}</strong></td>
+            <td>{{ prod.categoria.nombre }}</td>
+            <td style="white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600;">{{ prod.precio_base }} €</td>
+            <td style="white-space: nowrap;">{{ prod.stock_disponible }}</td>
+            <td>
+              {% if prod.activo %}
+                <span class="badge badge-oliva">Activo</span>
+              {% else %}
+                <span class="badge badge-neutro">Inactivo</span>
+              {% endif %}
+            </td>
+            <td style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+              <a class="btn btn-secondary btn-sm" href="{% url 'gestion_producto_editar' prod.id %}">Editar</a>
+              <form method="post" action="{% url 'gestion_producto_eliminar' prod.id %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Eliminar / Desactivar</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No hay productos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

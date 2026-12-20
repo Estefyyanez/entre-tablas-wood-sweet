@@ -1,0 +1,103 @@
+{% extends "app/base.html" %}
+
+{% block title %}Pedido {{ pedido.codigo }} | Gestión{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Detalle pedido {{ pedido.codigo }}</h1>
+      <p class="section-subtitle">Control de estado y verificación de restauración de stock.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a class="btn btn-oliva btn-sm" href="{% url 'pedido_pdf' pedido.codigo %}">Descargar PDF</a>
+      <a class="btn btn-secondary btn-sm" href="{% url 'gestion_pedidos' %}">&larr; Volver</a>
+    </div>
+  </div>
+
+  {% include "app/gestion/_nav.html" with seccion="pedidos" %}
+
+  <div class="configurator-layout">
+    <div class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Información del encargo</h2>
+      <p>
+        <strong>Cliente:</strong> {{ pedido.nombre_cliente }} ({{ pedido.email_contacto }})<br>
+        <strong>Fecha reserva:</strong> {{ pedido.fecha_reserva|date:"d/m/Y" }} · {{ pedido.franja_horaria }}<br>
+        <strong>Tamaño y comensales:</strong> {{ pedido.get_tamano_display }} · {{ pedido.numero_comensales }} personas<br>
+        <strong>Ocasión:</strong> {{ pedido.ocasion_especial }}<br>
+        <strong>Stock descontado actualmente:</strong> {% if pedido.stock_descontado %}Sí{% else %}No / Restaurado{% endif %}<br>
+        <strong>Estado actual:</strong> <span class="badge badge-madera">{{ pedido.get_estado_display }}</span>
+      </p>
+
+      {% if pedido.observaciones %}
+        <div class="alert alert-info">
+          <strong>Observaciones:</strong><br>{{ pedido.observaciones|linebreaksbr }}
+        </div>
+      {% endif %}
+
+      <h3 style="font-family: var(--font-serif);">Líneas y extras</h3>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Elemento</th>
+              <th scope="col">Cant.</th>
+              <th scope="col">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in pedido.lineas.all %}
+              <tr>
+                <td>{{ l.producto.nombre }}</td>
+                <td>{{ l.cantidad }}</td>
+                <td>{{ l.subtotal }} €</td>
+              </tr>
+            {% endfor %}
+            {% if pedido.ajuste_tamano > 0 %}
+              <tr>
+                <td>Ajuste tamaño / comensales</td>
+                <td>1</td>
+                <td>{{ pedido.ajuste_tamano }} €</td>
+              </tr>
+            {% endif %}
+            {% for e in pedido.extras_pedido.all %}
+              <tr>
+                <td>{{ e.extra.nombre }}</td>
+                <td>{{ e.cantidad }}</td>
+                <td>{{ e.subtotal }} €</td>
+              </tr>
+            {% endfor %}
+            <tr>
+              <th colspan="2">Total pedido</th>
+              <th>{{ pedido.importe_total }} €</th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="card">
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Cambiar estado</h2>
+      {% if opciones_estado %}
+        <form method="post" action="{% url 'gestion_pedido_estado' pedido.id %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="{{ form_estado.nuevo_estado.id_for_label }}">{{ form_estado.nuevo_estado.label }}</label>
+            {{ form_estado.nuevo_estado }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form_estado.observacion_interna.id_for_label }}">{{ form_estado.observacion_interna.label }}</label>
+            {{ form_estado.observacion_interna }}
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Aplicar transición</button>
+        </form>
+        <p class="form-help" style="margin-top: 0.75rem;">
+          Al cancelar un pedido cuyo stock fue descontado, la transacción atómica restaura el inventario una única vez.
+        </p>
+      {% else %}
+        <p>Este pedido se encuentra en un estado final (<strong>{{ pedido.get_estado_display }}</strong>) y no admite más transiciones.</p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

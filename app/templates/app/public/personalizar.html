@@ -1,0 +1,318 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}Personaliza tu tabla | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Personaliza tu tabla gourmet</h1>
+      <p class="section-subtitle">
+        Completa los pasos para configurar tu propuesta. El importe final siempre se valida y recalcula en servidor.
+      </p>
+    </div>
+    <span class="badge badge-madera">Tarifas de demostración · Sin cobro electrónico</span>
+  </div>
+
+  <!-- Indicador de progreso accesible -->
+  <nav aria-label="Pasos del configurador">
+    <ol class="stepper-nav">
+      <li><button type="button" class="stepper-btn" data-step-tab="1">1. Tipo de tabla</button></li>
+      <li><button type="button" class="stepper-btn" data-step-tab="2">2. Tamaño y comensales</button></li>
+      <li><button type="button" class="stepper-btn" data-step-tab="3">3. Extras y ocasión</button></li>
+      <li><button type="button" class="stepper-btn" data-step-tab="4">4. Fecha y franja</button></li>
+      <li><button type="button" class="stepper-btn" data-step-tab="5">5. Datos y confirmación</button></li>
+      <li><span class="stepper-btn" aria-disabled="true">6. Resumen y PDF</span></li>
+    </ol>
+  </nav>
+
+  <form id="configurador-form" method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" role="alert">
+        {% for err in form.non_field_errors %}
+          <div>{{ err }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="configurator-layout">
+      <div>
+        <!-- PASO 1: TIPO DE TABLA -->
+        <section class="card step-panel" data-step-panel="1" aria-labelledby="paso1-titulo">
+          <h2 id="paso1-titulo" style="font-family: var(--font-serif); margin-top: 0;">
+            Paso 1 · Elige tu propuesta principal
+          </h2>
+          {% if form.producto_id.errors %}
+            <div class="field-error" role="alert">{{ form.producto_id.errors }}</div>
+          {% endif %}
+          <div class="selectable-grid">
+            {% for prod in productos %}
+              <label class="radio-card">
+                <input
+                  type="radio"
+                  name="producto_id"
+                  value="{{ prod.id }}"
+                  data-nombre="{{ prod.nombre }}"
+                  {% if selected_prod_id == prod.id %}checked{% endif %}
+                >
+                <span class="radio-card-inner">
+                  <span class="radio-card-img" style="position: relative; display: block;">
+                    <img src="{% static prod.imagen %}" alt="{{ prod.nombre }}">
+                    <span class="img-origin-pill">
+                      {% if 'real_' in prod.imagen %}Foto real W&amp;S{% else %}Ilustrativa{% endif %}
+                    </span>
+                  </span>
+                  <span class="badge badge-madera">{{ prod.categoria.nombre }}</span>
+                  <strong>{{ prod.nombre }}</strong>
+                  <span style="font-size: 0.86rem; color: var(--chocolate-suave);">
+                    {{ prod.descripcion|truncatewords:14 }}
+                  </span>
+                  <span style="margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: var(--burdeos);">{{ prod.precio_base }} € base</strong>
+                    <span class="badge badge-oliva">Stock: {{ prod.stock_disponible }}</span>
+                  </span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+          <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+            <button type="button" class="btn btn-primary" data-next-step>Continuar al paso 2 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- PASO 2: TAMANO Y COMENSALES -->
+        <section class="card step-panel" data-step-panel="2" aria-labelledby="paso2-titulo" hidden>
+          <h2 id="paso2-titulo" style="font-family: var(--font-serif); margin-top: 0;">
+            Paso 2 · Tamaño, cantidad y comensales
+          </h2>
+
+          <fieldset style="border: 0; padding: 0; margin: 0 0 1.2rem;">
+            <legend class="form-label">Selecciona el tamaño de la tabla</legend>
+            <div class="selectable-grid">
+              {% for val, label in form.tamano.field.choices %}
+                <label class="radio-card">
+                  <input
+                    type="radio"
+                    name="tamano"
+                    value="{{ val }}"
+                    {% if form.tamano.value == val %}checked{% endif %}
+                  >
+                  <span class="radio-card-inner">
+                    <strong style="font-size: 1.15rem;">{{ label }}</strong>
+                    <span style="font-size: 0.86rem; color: var(--chocolate-suave);">
+                      {% if val == 'S' %}Ideal para 1-2 personas (factor x1.00){% endif %}
+                      {% if val == 'M' %}Equilibrada para 3-5 personas (factor x1.35){% endif %}
+                      {% if val == 'L' %}Formato compartir 6-8+ personas (factor x1.75){% endif %}
+                    </span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label for="{{ form.numero_comensales.id_for_label }}">{{ form.numero_comensales.label }}</label>
+              {{ form.numero_comensales }}
+              <p class="form-help">
+                Cada comensal adicional sobre la capacidad del tamaño suma {{ suplemento_comensal }} € (tarifa demo).
+              </p>
+              {% if form.numero_comensales.errors %}
+                <div class="field-error" role="alert">{{ form.numero_comensales.errors }}</div>
+              {% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.cantidad_tablas.id_for_label }}">{{ form.cantidad_tablas.label }}</label>
+              {{ form.cantidad_tablas }}
+              <p class="form-help">Número de unidades de la propuesta seleccionada.</p>
+              {% if form.cantidad_tablas.errors %}
+                <div class="field-error" role="alert">{{ form.cantidad_tablas.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div style="margin-top: 1.25rem; display: flex; justify-content: space-between;">
+            <button type="button" class="btn btn-secondary" data-prev-step>&larr; Anterior</button>
+            <button type="button" class="btn btn-primary" data-next-step>Continuar al paso 3 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- PASO 3: EXTRAS Y OCASION -->
+        <section class="card step-panel" data-step-panel="3" aria-labelledby="paso3-titulo" hidden>
+          <h2 id="paso3-titulo" style="font-family: var(--font-serif); margin-top: 0;">
+            Paso 3 · Complementos, extras y ocasión especial
+          </h2>
+
+          <div class="form-group">
+            <label for="{{ form.ocasion_especial.id_for_label }}">{{ form.ocasion_especial.label }}</label>
+            {{ form.ocasion_especial }}
+          </div>
+
+          <h3 style="font-family: var(--font-serif); font-size: 1.25rem; margin: 1rem 0 0.65rem;">
+            Ingredientes y complementos opcionales
+          </h3>
+          <div class="extras-list">
+            {% for ext in extras %}
+              <div class="extra-row">
+                <div>
+                  <span class="badge badge-neutro">{{ ext.get_tipo_display }}</span>
+                  <strong style="display: block; margin-top: 0.2rem;">{{ ext.nombre }}</strong>
+                  <span style="font-size: 0.86rem; color: var(--chocolate-suave);">
+                    {{ ext.descripcion }} · <strong>+{{ ext.precio }} € / ud.</strong> (Stock: {{ ext.stock_disponible }})
+                  </span>
+                </div>
+                <div>
+                  <label for="extra_{{ ext.id }}" class="skip-link">Cantidad para {{ ext.nombre }}</label>
+                  <input
+                    id="extra_{{ ext.id }}"
+                    name="extra_{{ ext.id }}"
+                    type="number"
+                    min="0"
+                    max="{{ ext.stock_disponible }}"
+                    value="0"
+                    data-extra-qty
+                    data-extra-id="{{ ext.id }}"
+                    aria-label="Cantidad de {{ ext.nombre }}"
+                    class="form-control extra-qty-input"
+                  >
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div style="margin-top: 1.25rem; display: flex; justify-content: space-between;">
+            <button type="button" class="btn btn-secondary" data-prev-step>&larr; Anterior</button>
+            <button type="button" class="btn btn-primary" data-next-step>Continuar al paso 4 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- PASO 4: FECHA Y FRANJA -->
+        <section class="card step-panel" data-step-panel="4" aria-labelledby="paso4-titulo" hidden>
+          <h2 id="paso4-titulo" style="font-family: var(--font-serif); margin-top: 0;">
+            Paso 4 · Selecciona fecha y franja horaria
+          </h2>
+          <p style="color: var(--chocolate-suave);">
+            Los cupos diarios son limitados para garantizar la preparación artesanal.
+            <a href="{% url 'reservar' %}">Consultar calendario mensual completo</a>.
+          </p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label for="{{ form.fecha_reserva.id_for_label }}">{{ form.fecha_reserva.label }}</label>
+              {{ form.fecha_reserva }}
+              <div style="margin-top: 0.45rem;">
+                <span id="disponibilidad-fecha-msg" class="badge badge-neutro" aria-live="polite">
+                  Comprobando disponibilidad...
+                </span>
+              </div>
+              {% if form.fecha_reserva.errors %}
+                <div class="field-error" role="alert">{{ form.fecha_reserva.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.franja_horaria.id_for_label }}">{{ form.franja_horaria.label }}</label>
+              {{ form.franja_horaria }}
+              {% if form.franja_horaria.errors %}
+                <div class="field-error" role="alert">{{ form.franja_horaria.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div style="margin-top: 1.25rem; display: flex; justify-content: space-between;">
+            <button type="button" class="btn btn-secondary" data-prev-step>&larr; Anterior</button>
+            <button type="button" class="btn btn-primary" data-next-step>Continuar al paso 5 &rarr;</button>
+          </div>
+        </section>
+
+        <!-- PASO 5: DATOS DE CONTACTO Y CONFIRMACION -->
+        <section class="card step-panel" data-step-panel="5" aria-labelledby="paso5-titulo" hidden>
+          <h2 id="paso5-titulo" style="font-family: var(--font-serif); margin-top: 0;">
+            Paso 5 · Datos de contacto y revisión final
+          </h2>
+
+          <div class="alert alert-info">
+            <strong>Tu selección:</strong>
+            <span id="paso5-resumen-texto">Cargando selección...</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label for="{{ form.nombre_cliente.id_for_label }}">{{ form.nombre_cliente.label }}</label>
+              {{ form.nombre_cliente }}
+              {% if form.nombre_cliente.errors %}
+                <div class="field-error" role="alert">{{ form.nombre_cliente.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.email_contacto.id_for_label }}">{{ form.email_contacto.label }}</label>
+              {{ form.email_contacto }}
+              {% if form.email_contacto.errors %}
+                <div class="field-error" role="alert">{{ form.email_contacto.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.telefono_contacto.id_for_label }}">{{ form.telefono_contacto.label }}</label>
+            {{ form.telefono_contacto }}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.observaciones.id_for_label }}">{{ form.observaciones.label }}</label>
+            {{ form.observaciones }}
+            <p class="form-help">
+              Las intolerancias o alergias declaradas quedan registradas en el resumen para su revisión manual.
+            </p>
+          </div>
+
+          <div style="margin-top: 1.25rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+            <button type="button" class="btn btn-secondary" data-prev-step>&larr; Anterior</button>
+            <button type="submit" class="btn btn-primary">
+              Confirmar solicitud y generar PDF &rarr;
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- PANEL LATERAL CON RESUMEN EN TIEMPO REAL -->
+      <aside class="summary-sticky" aria-label="Resumen dinámico del presupuesto">
+        <h2 style="font-family: var(--font-serif); margin: 0 0 0.35rem;">Resumen del presupuesto</h2>
+        <p id="resumen-producto-nombre" style="font-weight: 600; color: var(--madera-oscura); margin: 0 0 0.75rem;">
+          Selecciona una propuesta
+        </p>
+
+        <div aria-live="polite">
+          <div class="summary-line">
+            <span>Precio base propuesta</span>
+            <strong id="resumen-base">-- €</strong>
+          </div>
+          <div class="summary-line">
+            <span>Ajuste tamaño y comensales</span>
+            <strong id="resumen-ajuste">-- €</strong>
+          </div>
+          <div class="summary-line">
+            <span>Extras y complementos</span>
+            <strong id="resumen-extras">-- €</strong>
+          </div>
+          <div class="summary-total">
+            <span>Total estimado</span>
+            <span id="resumen-total">-- €</span>
+          </div>
+        </div>
+
+        <p id="resumen-stock-info" style="font-size: 0.85rem; color: var(--oliva); font-weight: 600; margin: 0.8rem 0 0;">
+          Verificando stock...
+        </p>
+        <p style="font-size: 0.82rem; color: var(--chocolate-suave); margin: 0.65rem 0 0;">
+          * Precios orientativos de demostración. El servidor valida stock, disponibilidad y fórmula antes de guardar.
+        </p>
+      </aside>
+    </div>
+  </form>
+</div>
+{% endblock %}

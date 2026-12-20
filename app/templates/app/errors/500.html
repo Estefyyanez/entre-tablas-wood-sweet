@@ -1,0 +1,16 @@
+{% extends "app/base.html" %}
+
+{% block title %}Error del servidor (500) | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block" style="max-width: 680px; text-align: center;">
+  <div class="card">
+    <span class="badge badge-burdeos">Error 500</span>
+    <h1 class="section-title" style="margin-top: 0.5rem;">Ha ocurrido un error inesperado</h1>
+    <p style="color: var(--chocolate-suave);">
+      Hemos registrado el incidente para revisarlo. Por favor, vuelve al inicio e inténtalo de nuevo.
+    </p>
+    <a class="btn btn-primary" href="{% url 'inicio' %}">Volver al inicio</a>
+  </div>
+</div>
+{% endblock %}

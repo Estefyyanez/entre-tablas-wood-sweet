@@ -1,0 +1,215 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}ENTRE TABLAS | by Wood &amp; Sweet — Experiencias Gourmet Personalizadas{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="hero-eyebrow">Wood &amp; Sweet · Sabores y Momentos</span>
+        <h1 class="hero-title">ENTRE TABLAS</h1>
+        <p class="hero-claim">"Momentos que se saborean"</p>
+        <p class="hero-desc">
+          Tablas gourmet personalizadas, brunch artesanales, fruta fresca de temporada y mesas dulces
+          para celebraciones, regalos y eventos. Diseña tu propuesta a medida, consulta los cupos
+          disponibles y descarga tu resumen PDF al instante.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{% url 'personalizar' %}">Personaliza tu tabla &rarr;</a>
+          <a class="btn btn-secondary" href="{% url 'reservar' %}">Reserva tu fecha</a>
+        </div>
+      </div>
+      <div class="hero-photo-wrap">
+        <img
+          src="{% static 'app/img/ilustrativa_hero_tabla.jpg' %}"
+          alt="Imagen ilustrativa de tabla gourmet artesanal con quesos, embutidos, fruta fresca y caja regalo"
+        >
+        <span class="hero-photo-caption">Imagen ilustrativa · Presentación sugerida</span>
+      </div>
+    </div>
+
+    <!-- Bento strip inspirada en el concepto visual de ENTRE TABLAS -->
+    <div class="bento-strip" aria-label="Accesos rápidos a personalización, calendario y gestión">
+      <article class="bento-card">
+        <div>
+          <h2>Personaliza tu tabla</h2>
+          <p class="section-subtitle">Crea una experiencia única a tu gusto en 6 pasos claros.</p>
+          <div class="mini-size-pills" aria-hidden="true">
+            <div class="mini-size-box">S · Pequeña</div>
+            <div class="mini-size-box active">M · Mediana</div>
+            <div class="mini-size-box">L · Grande</div>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--chocolate-suave); margin: 0 0 1rem;">
+            Elige propuesta, tamaño, comensales, extras e indica intolerancias. El presupuesto
+            orientativo se recalcula siempre en el servidor antes de confirmar.
+          </p>
+        </div>
+        <div>
+          <a class="btn btn-primary btn-sm" href="{% url 'personalizar' %}">Abrir configurador</a>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div>
+          <h2>Reserva tu fecha</h2>
+          <p class="section-subtitle">{{ mes_actual_nombre }} · Consulta de cupos</p>
+          <div class="mini-cal-grid" aria-label="Vista previa del calendario del mes actual">
+            <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            {% for semana in semanas_preview %}
+              {% for dia in semana %}
+                {% if dia %}
+                  <span class="mini-cal-day {% if dia.disponible %}libre{% else %}bloqueado{% endif %}">
+                    {{ dia.fecha.day }}
+                  </span>
+                {% else %}
+                  <span class="mini-cal-day"></span>
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+        <div style="margin-top: 0.9rem;">
+          <a class="btn btn-secondary btn-sm" href="{% url 'reservar' %}">Ver calendario completo</a>
+        </div>
+      </article>
+
+      <article class="bento-card bento-gestion">
+        <div>
+          <div class="bento-gestion-header">
+            <strong>Mi Gestión</strong>
+            <span style="font-size: 0.8rem;">Área privada</span>
+          </div>
+          <div class="bento-kpi-row">
+            <div class="bento-kpi">
+              <strong>{{ kpi_preview.pedidos }}</strong>
+              <span style="font-size: 0.82rem;">Pedidos activos</span>
+            </div>
+            <div class="bento-kpi">
+              <strong>{{ kpi_preview.stock }}</strong>
+              <span style="font-size: 0.82rem;">Stock disponible</span>
+            </div>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--chocolate-suave); margin: 0 0 1rem;">
+            Control de catálogo, estados de pedido, disponibilidad diaria y analítica SQL.
+          </p>
+        </div>
+        <div>
+          <a class="btn btn-oliva btn-sm" href="{% url 'gestion_dashboard' %}">Ir al panel &rarr;</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Nuestras categorías gastronómicas</h2>
+        <p class="section-subtitle">
+          Explora las líneas artesanales de ENTRE TABLAS (tarifas de demostración).
+        </p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{% url 'catalogo' %}">Ver todo el catálogo</a>
+    </div>
+
+    <div class="grid-5">
+      {% for cat in categorias %}
+        <article class="product-card">
+          <div class="product-img-wrap">
+            <img src="{% static cat.imagen_destacada %}" alt="{{ cat.nombre }}">
+            <span class="img-origin-pill">
+              {% if 'real_' in cat.imagen_destacada %}Fotografía real W&amp;S{% else %}Imagen ilustrativa{% endif %}
+            </span>
+          </div>
+          <div class="product-body">
+            <h3>{{ cat.nombre }}</h3>
+            <p style="font-size: 0.9rem; color: var(--chocolate-suave); margin: 0;">
+              {{ cat.descripcion|truncatewords:16 }}
+            </p>
+            <div class="product-footer">
+              <span class="badge badge-madera">{{ cat.total_productos }} propuestas</span>
+              <a class="btn btn-secondary btn-sm" href="{% url 'catalogo' %}?categoria={{ cat.slug }}">Explorar</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-block" style="background: rgba(255, 253, 249, 0.78); border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Cómo funciona ENTRE TABLAS</h2>
+        <p class="section-subtitle">De la idea por mensaje a una reserva organizada y verificable.</p>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <article class="step-item">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h3 style="font-family: var(--font-serif); margin: 0 0 0.4rem;">Elige y personaliza</h3>
+        <p style="margin: 0; color: var(--chocolate-suave);">
+          Selecciona el tipo de tabla, tamaño (S, M o L), número de comensales y complementos dulces o salados.
+        </p>
+      </article>
+      <article class="step-item">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h3 style="font-family: var(--font-serif); margin: 0 0 0.4rem;">Reserva fecha y franja</h3>
+        <p style="margin: 0; color: var(--chocolate-suave);">
+          Comprueba los cupos reales de cada jornada y bloquea tu franja horaria sin sobresaturar la agenda.
+        </p>
+      </article>
+      <article class="step-item">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h3 style="font-family: var(--font-serif); margin: 0 0 0.4rem;">Descarga tu resumen PDF</h3>
+        <p style="margin: 0; color: var(--chocolate-suave);">
+          Obtén un código único de solicitud y un comprobante PDF con el desglose transparente de tu pedido.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="container">
+    <div class="card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.75rem; align-items: center;">
+      <div>
+        <span class="badge badge-oliva">Elaboraciones reales Wood &amp; Sweet</span>
+        <h2 class="section-title" style="margin-top: 0.45rem;">Wood &amp; Sweet · Sabores y Momentos</h2>
+        <p style="color: var(--chocolate-suave);">
+          <strong>ENTRE TABLAS</strong> digitaliza la propuesta artesanal de <strong>Wood &amp; Sweet</strong>
+          manteniendo intactos su logotipo original, el mimo en el emplatado de cada tabla y la
+          cercanía en cada celebración.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-secondary" href="{% url 'sobre_marca' %}">Conocer Wood &amp; Sweet</a>
+          <a class="btn btn-primary" href="{% url 'personalizar' %}">Empezar pedido</a>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+        <figure style="margin: 0; position: relative;">
+          <img
+            src="{% static 'app/img/real_tabla_gourmet_14.jpg' %}"
+            alt="Fotografía real de tabla gourmet de Wood & Sweet con flor de chorizo ibérico y quesos curados"
+            style="border-radius: 14px; aspect-ratio: 4 / 3; object-fit: cover; width: 100%;"
+          >
+          <figcaption class="img-origin-pill">Fotografía real W&amp;S</figcaption>
+        </figure>
+        <figure style="margin: 0; position: relative;">
+          <img
+            src="{% static 'app/img/real_fruta_bandeja_8.jpg' %}"
+            alt="Fotografía real de bandeja de fruta fresca cortada artesanalmente por Wood & Sweet"
+            style="border-radius: 14px; aspect-ratio: 4 / 3; object-fit: cover; width: 100%;"
+          >
+          <figcaption class="img-origin-pill">Fotografía real W&amp;S</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

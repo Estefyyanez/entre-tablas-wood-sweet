@@ -1,0 +1,97 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block title %}Confirmación {{ pedido.codigo }} | ENTRE TABLAS{% endblock %}
+
+{% block content %}
+<div class="container section-block" style="max-width: 900px;">
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--borde); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <img src="{% static 'app/img/logo_ws.png' %}" alt="Wood & Sweet" width="60" height="60">
+        <div>
+          <span class="badge badge-oliva">Paso 6 · Solicitud registrada</span>
+          <h1 class="section-title" style="font-size: 1.9rem;">Pedido {{ pedido.codigo }}</h1>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <a class="btn btn-primary" href="{% url 'pedido_pdf' pedido.codigo %}">
+          Descargar resumen PDF
+        </a>
+        <a class="btn btn-secondary" href="{% url 'personalizar' %}">Nuevo pedido</a>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <strong>Cliente:</strong> {{ pedido.nombre_cliente }}<br>
+        <strong>Email:</strong> {{ pedido.email_contacto }}<br>
+        <strong>Ocasión:</strong> {{ pedido.ocasion_especial }}
+      </div>
+      <div>
+        <strong>Fecha de reserva:</strong> {{ pedido.fecha_reserva|date:"d/m/Y" }}<br>
+        <strong>Franja horaria:</strong> {{ pedido.franja_horaria }}<br>
+        <strong>Estado actual:</strong>
+        <span class="badge badge-madera">{{ pedido.get_estado_display }}</span>
+      </div>
+      <div>
+        <strong>Tamaño:</strong> {{ pedido.get_tamano_display }}<br>
+        <strong>Comensales:</strong> {{ pedido.numero_comensales }} personas<br>
+        <strong>Total estimado:</strong>
+        <strong style="color: var(--burdeos); font-size: 1.2rem;">{{ pedido.importe_total }} €</strong>
+      </div>
+    </div>
+
+    <h2 style="font-family: var(--font-serif); margin: 1rem 0 0.6rem;">Desglose del encargo</h2>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Concepto</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Precio unitario</th>
+            <th scope="col">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for linea in pedido.lineas.all %}
+            <tr>
+              <td>{{ linea.producto.nombre }}</td>
+              <td>{{ linea.cantidad }}</td>
+              <td>{{ linea.precio_unitario }} €</td>
+              <td>{{ linea.subtotal }} €</td>
+            </tr>
+          {% endfor %}
+          {% if pedido.ajuste_tamano > 0 %}
+            <tr>
+              <td>Ajuste por tamaño ({{ pedido.get_tamano_display }}) y {{ pedido.numero_comensales }} comensales</td>
+              <td>1</td>
+              <td>{{ pedido.ajuste_tamano }} €</td>
+              <td>{{ pedido.ajuste_tamano }} €</td>
+            </tr>
+          {% endif %}
+          {% for pe in pedido.extras_pedido.all %}
+            <tr>
+              <td>{{ pe.extra.nombre }} ({{ pe.extra.get_tipo_display }})</td>
+              <td>{{ pe.cantidad }}</td>
+              <td>{{ pe.precio_unitario }} €</td>
+              <td>{{ pe.subtotal }} €</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pedido.observaciones %}
+      <div class="alert alert-info" style="margin-top: 1rem;">
+        <strong>Observaciones e intolerancias indicadas:</strong> {{ pedido.observaciones }}
+      </div>
+    {% endif %}
+
+    <div class="alert alert-warning" style="margin-top: 1rem;">
+      <strong>Aviso de demostración académica:</strong> No existe cobro electrónico ni confirmación comercial automática real.
+      Conserva el código <strong>{{ pedido.codigo }}</strong> para consultar tu pedido o descargar el PDF nuevamente.
+    </div>
+  </div>
+</div>
+{% endblock %}
