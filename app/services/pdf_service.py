@@ -90,6 +90,16 @@ def generar_pdf_pedido(pedido: Pedido) -> bytes:
         textColor=COLOR_CHOCOLATE,
     )
 
+    estilo_pie = ParagraphStyle(
+        "PieDiscreto",
+        parent=estilos["Normal"],
+        fontName="Helvetica-Oblique",
+        fontSize=8.0,
+        leading=11,
+        textColor=COLOR_MADERA,
+        alignment=1,
+    )
+
     elementos = []
 
     logo_path = Path(settings.BASE_DIR) / "app" / "static" / "app" / "img" / "logo_ws.png"
@@ -100,9 +110,10 @@ def generar_pdf_pedido(pedido: Pedido) -> bytes:
     cabecera_texto = [
         Paragraph("ENTRE TABLAS", estilo_titulo),
         Paragraph("by Wood &amp; Sweet · Sabores y Momentos", estilo_subtitulo),
+        Paragraph("<b>Resumen de solicitud de pedido</b>", estilo_normal),
         Paragraph(
-            f"<b>Código de solicitud:</b> {pedido.codigo} &nbsp;&nbsp;|&nbsp;&nbsp; "
-            f"<b>Estado:</b> {pedido.get_estado_display()}",
+            f"<b>Número de referencia:</b> {pedido.codigo} &nbsp;&nbsp;|&nbsp;&nbsp; "
+            f"<b>Estado:</b> {escape(pedido.get_estado_display())}",
             estilo_normal,
         ),
     ]
@@ -187,7 +198,7 @@ def generar_pdf_pedido(pedido: Pedido) -> bytes:
     for linea in pedido.lineas.select_related("producto").all():
         filas_detalle.append(
             [
-                Paragraph(linea.producto.nombre, estilo_normal),
+                Paragraph(escape(linea.producto.nombre), estilo_normal),
                 Paragraph("Tabla / Propuesta", estilo_normal),
                 Paragraph(str(linea.cantidad), estilo_normal),
                 Paragraph(f"{linea.precio_unitario:.2f} EUR", estilo_normal),
@@ -197,7 +208,7 @@ def generar_pdf_pedido(pedido: Pedido) -> bytes:
 
     if pedido.ajuste_tamano > 0:
         etiqueta_ajuste = (
-            f"Ajuste por tamaño ({pedido.get_tamano_display()}) "
+            f"Ajuste por tamaño ({escape(pedido.get_tamano_display())}) "
             f"y {pedido.numero_comensales} comensales"
         )
         filas_detalle.append(
@@ -213,8 +224,8 @@ def generar_pdf_pedido(pedido: Pedido) -> bytes:
     for pe in pedido.extras_pedido.select_related("extra").all():
         filas_detalle.append(
             [
-                Paragraph(pe.extra.nombre, estilo_normal),
-                Paragraph(pe.extra.get_tipo_display(), estilo_normal),
+                Paragraph(escape(pe.extra.nombre), estilo_normal),
+                Paragraph(escape(pe.extra.get_tipo_display()), estilo_normal),
                 Paragraph(str(pe.cantidad), estilo_normal),
                 Paragraph(f"{pe.precio_unitario:.2f} EUR", estilo_normal),
                 Paragraph(f"{pe.subtotal:.2f} EUR", estilo_normal),
@@ -258,7 +269,7 @@ def generar_pdf_pedido(pedido: Pedido) -> bytes:
             Paragraph(f"{pedido.importe_extras:.2f} EUR", estilo_normal),
         ],
         [
-            Paragraph("<b>IMPORTE TOTAL ESTIMADO (DEMO):</b>", estilo_negrita),
+            Paragraph("<b>IMPORTE TOTAL ESTIMADO:</b>", estilo_negrita),
             Paragraph(f"<b>{pedido.importe_total:.2f} EUR</b>", estilo_negrita),
         ],
     ]
@@ -284,33 +295,41 @@ def generar_pdf_pedido(pedido: Pedido) -> bytes:
         elementos.append(Paragraph(observaciones_seguras, estilo_normal))
 
     elementos.append(Spacer(1, 0.55 * cm))
-    aviso_tabla = Table(
+    agradecimiento_tabla = Table(
         [
             [
                 Paragraph(
-                    "<b>AVISO IMPORTANTE DE DEMOSTRACIÓN:</b> Este documento resume una solicitud "
-                    "simulada generada en la plataforma demostradora ENTRE TABLAS | by Wood &amp; Sweet. "
-                    "No existe cobro electrónico ni confirmación comercial automática real; los precios "
-                    "mostrados son tarifas orientativas de demostración académica.",
+                    "<b>¡Gracias por elegir Wood &amp; Sweet!</b><br/><br/>"
+                    "Hemos recibido tu solicitud y estamos deseando ayudarte a preparar algo "
+                    "especial. Revisaremos los detalles y nos pondremos en contacto contigo para "
+                    "confirmar la disponibilidad y las condiciones del pedido.",
                     estilo_aviso,
                 )
             ]
         ],
         colWidths=[17.2 * cm],
     )
-    aviso_tabla.setStyle(
+    agradecimiento_tabla.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, -1), COLOR_CREMA),
-                ("BOX", (0, 0), (-1, -1), 1, COLOR_OLIVA),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("LEFTPADDING", (0, 0), (-1, -1), 10),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("BOX", (0, 0), (-1, -1), 1, COLOR_BORDE),
+                ("TOPPADDING", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                ("LEFTPADDING", (0, 0), (-1, -1), 12),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 12),
             ]
         )
     )
-    elementos.append(aviso_tabla)
+    elementos.append(agradecimiento_tabla)
+    elementos.append(Spacer(1, 0.4 * cm))
+    elementos.append(
+        Paragraph(
+            "Solicitud pendiente de confirmación. Este documento no acredita el pago "
+            "ni constituye una factura.",
+            estilo_pie,
+        )
+    )
 
     doc.build(elementos)
     pdf_bytes = buffer.getvalue()

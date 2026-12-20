@@ -126,7 +126,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (elExtras) elExtras.textContent = `${data.importe_extras} €`;
         if (elTotal) elTotal.textContent = `${data.importe_total} €`;
         if (elStockInfo) {
-          elStockInfo.textContent = `Stock disponible actual: ${data.stock_disponible} ud.`;
+          elStockInfo.textContent =
+            data.stock_disponible > 0
+              ? "Propuesta disponible para preparar a medida"
+              : "Disponibilidad limitada para esta fecha";
         }
       }
     } catch {

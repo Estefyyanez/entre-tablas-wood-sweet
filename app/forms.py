@@ -71,7 +71,7 @@ class PersonalizadorPedidoForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Ej. Lucía Demo Martín",
+                "placeholder": "Tu nombre y apellidos",
                 "autocomplete": "name",
             }
         ),
@@ -82,7 +82,7 @@ class PersonalizadorPedidoForm(forms.Form):
         widget=forms.EmailInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "ejemplo@correo.example",
+                "placeholder": "nombre@correo.com",
                 "autocomplete": "email",
             }
         ),
@@ -94,7 +94,7 @@ class PersonalizadorPedidoForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Solo uso demostrativo (opcional)",
+                "placeholder": "Teléfono para coordinar la entrega (opcional)",
                 "autocomplete": "tel",
             }
         ),
@@ -173,7 +173,7 @@ class ContactoForm(forms.Form):
             attrs={
                 "class": "form-control",
                 "rows": 4,
-                "placeholder": "Cuéntanos qué necesitas (entorno demostrativo sin envío real)...",
+                "placeholder": "Cuéntanos qué celebras, para cuántas personas y qué te gustaría incluir...",
             }
         ),
     )

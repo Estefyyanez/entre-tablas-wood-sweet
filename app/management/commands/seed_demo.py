@@ -106,7 +106,7 @@ class Command(BaseCommand):
             {
                 "categoria": "tablas-gourmet-ibericos",
                 "slug": "tabla-iberica-maestra",
-                "nombre": "Tabla Gourmet Ibérica Clásica (Demo)",
+                "nombre": "Tabla Gourmet Ibérica Clásica",
                 "descripcion": (
                     "Tabla artesanal con flor de chorizo ibérico, jamón, quesos curados y brie, "
                     "uvas, frutos secos, aceitunas y mermelada."
@@ -119,7 +119,7 @@ class Command(BaseCommand):
             {
                 "categoria": "tablas-gourmet-ibericos",
                 "slug": "tabla-salada-gran-reserva",
-                "nombre": "Tabla Salada & Dips Artesanales (Demo)",
+                "nombre": "Tabla Salada & Dips Artesanales",
                 "descripcion": (
                     "Combinación equilibrada de embutidos seleccionados, queso crema central, "
                     "aceitunas verdes y negras, almendras y grissini."
@@ -132,7 +132,7 @@ class Command(BaseCommand):
             {
                 "categoria": "tablas-gourmet-ibericos",
                 "slug": "tabla-individual-degustacion",
-                "nombre": "Tabla Individual Degustación (Demo)",
+                "nombre": "Tabla Individual Degustación",
                 "descripcion": (
                     "Formato compacto ideal para regalo o detalle individual con selección de "
                     "quesos, ibéricos, fruta y frutos secos."
@@ -145,7 +145,7 @@ class Command(BaseCommand):
             {
                 "categoria": "brunch-y-desayunos",
                 "slug": "caja-brunch-sweets-waffle",
-                "nombre": "Caja Brunch Gofres y Fruta (Demo)",
+                "nombre": "Caja Brunch Gofres y Fruta",
                 "descripcion": (
                     "Caja artesanal con brochetas de gofre y fresa, mini bocaditos salados, "
                     "fruta fresca variada y botellita de sirope."
@@ -158,9 +158,9 @@ class Command(BaseCommand):
             {
                 "categoria": "brunch-y-desayunos",
                 "slug": "pack-desayunos-grupo",
-                "nombre": "Pack Cajas Desayuno + Zumo Natural (Demo)",
+                "nombre": "Pack Cajas Desayuno & Zumo Natural",
                 "descripcion": (
-                    "Lote demostrativo de cajas individuales con lazo y etiqueta personalizada "
+                    "Selección de cajas individuales con lazo y etiqueta personalizada "
                     "acompañadas de zumo natural de naranja."
                 ),
                 "precio_base": Decimal("48.00"),
@@ -171,7 +171,7 @@ class Command(BaseCommand):
             {
                 "categoria": "brunch-y-desayunos",
                 "slug": "caja-brunch-al-aire-libre",
-                "nombre": "Caja Brunch Completa Dulce & Salado (Demo)",
+                "nombre": "Caja Brunch Completa Dulce & Salado",
                 "descripcion": (
                     "Equilibrio entre bocados salados, fruta fresca de temporada y "
                     "brochetas dulces presentadas en caja artesanal."
@@ -184,7 +184,7 @@ class Command(BaseCommand):
             {
                 "categoria": "fruta-fresca",
                 "slug": "bandeja-fruta-estacional",
-                "nombre": "Bandeja Geométrica de Fruta Fresca (Demo)",
+                "nombre": "Bandeja Geométrica de Fruta Fresca",
                 "descripcion": (
                     "Fruta de temporada laminada con fresas, arándanos, uvas, manzana, melón "
                     "y cítricos en composición artística."
@@ -197,7 +197,7 @@ class Command(BaseCommand):
             {
                 "categoria": "fruta-fresca",
                 "slug": "torre-fruta-melon-tallado",
-                "nombre": "Torre de Frutas en Melón Tallado (Demo)",
+                "nombre": "Torre de Frutas en Melón Tallado",
                 "descripcion": (
                     "Presentación en doble altura sobre base de madera con melón tallado, "
                     "frambuesas, arándanos, piña y manzana."
@@ -210,7 +210,7 @@ class Command(BaseCommand):
             {
                 "categoria": "sweet-propuestas-dulces",
                 "slug": "vasitos-mini-postres-oreo",
-                "nombre": "Surtido Vasitos Mini Postres Oreo (Demo)",
+                "nombre": "Surtido Vasitos Mini Postres Oreo",
                 "descripcion": (
                     "Pack de vasitos cremosos con base de galleta crujiente, crema suave y "
                     "topping artesanal listos para servir."
@@ -223,7 +223,7 @@ class Command(BaseCommand):
             {
                 "categoria": "sweet-propuestas-dulces",
                 "slug": "vasitos-crema-melocoton",
-                "nombre": "Vasitos Dulces de Melocotón y Bizcocho (Demo)",
+                "nombre": "Vasitos Dulces de Melocotón y Bizcocho",
                 "descripcion": (
                     "Capas de bizcocho tierno, crema montada y melocotón en formato individual."
                 ),
@@ -235,7 +235,7 @@ class Command(BaseCommand):
             {
                 "categoria": "sweet-propuestas-dulces",
                 "slug": "dueto-dulce-celebracion",
-                "nombre": "Combinado Sweet Brunch & Vasitos (Demo)",
+                "nombre": "Combinado Sweet Brunch & Vasitos",
                 "descripcion": (
                     "Propuesta combinada con mini postres variados y fruta fresca con "
                     "presentación especial de degustación."
@@ -248,7 +248,7 @@ class Command(BaseCommand):
             {
                 "categoria": "eventos-y-celebraciones",
                 "slug": "arbol-frutas-dips-evento",
-                "nombre": "Árbol de Frutas con Dips para Eventos (Demo)",
+                "nombre": "Árbol de Frutas con Dips para Eventos",
                 "descripcion": (
                     "Torre cónica de frutas variadas coronada con estrella de piña, "
                     "galletas artesanales y dips dulces."
@@ -261,7 +261,7 @@ class Command(BaseCommand):
             {
                 "categoria": "eventos-y-celebraciones",
                 "slug": "centro-festivo-frutas",
-                "nombre": "Centro Festivo de Fruta y Mesa Salada (Demo)",
+                "nombre": "Centro Festivo de Fruta y Mesa Salada",
                 "descripcion": (
                     "Propuesta especial para mesas de celebración con torre central de frutas "
                     "y acompañamiento de bocados salados."
@@ -274,9 +274,9 @@ class Command(BaseCommand):
             {
                 "categoria": "eventos-y-celebraciones",
                 "slug": "mesa-mixta-wood-and-sweet",
-                "nombre": "Experiencia Completa Wood & Sweet (Demo)",
+                "nombre": "Experiencia Completa Wood & Sweet",
                 "descripcion": (
-                    "Combinación premium de tabla salada familiar, fruta fresca "
+                    "Combinación especial de tabla salada familiar, fruta fresca "
                     "y surtido dulce para celebraciones."
                 ),
                 "precio_base": Decimal("72.00"),
@@ -390,7 +390,7 @@ class Command(BaseCommand):
             defaults={
                 "capacidad_maxima": 0,
                 "bloqueado": True,
-                "nota": "Jornada cerrada por descanso semanal (Demo)",
+                "nota": "Jornada cerrada por descanso semanal",
             },
         )
         DisponibilidadFecha.objects.update_or_create(
@@ -398,7 +398,7 @@ class Command(BaseCommand):
             defaults={
                 "capacidad_maxima": 4,
                 "bloqueado": False,
-                "nota": "Cupo reducido por evento concertado (Demo)",
+                "nota": "Agenda con cupo ajustado",
             },
         )
 

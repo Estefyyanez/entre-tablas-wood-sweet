@@ -396,10 +396,10 @@ main {
 
 .hero-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.55rem, 4.8vw, 3.85rem);
-  line-height: 1.02;
+  font-size: clamp(2.35rem, 4.1vw, 3.35rem);
+  line-height: 1.06;
   margin: 0 0 0.75rem;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   color: var(--chocolate);
 }
 

@@ -9,10 +9,10 @@
     <div>
       <h1 class="section-title">Nuestras propuestas</h1>
       <p class="section-subtitle">
-        Catálogo demostrativo de ENTRE TABLAS | by Wood &amp; Sweet. Las imágenes generadas se identifican como ilustrativas y los precios son orientativos de demostración.
+        Descubre nuestra selección de tablas gourmet, cajas brunch, fruta fresca y detalles dulces para cada ocasión.
       </p>
     </div>
-    <a class="btn btn-primary" href="{% url 'personalizar' %}">Personalizar desde cero</a>
+    <a class="btn btn-primary" href="{% url 'personalizar' %}">Crea tu tabla perfecta</a>
   </div>
 
   <form method="get" class="card" style="margin-bottom: 1.75rem;" role="search" aria-label="Filtrar propuestas del catálogo">
@@ -49,8 +49,8 @@
         </select>
       </div>
       <div style="display: flex; gap: 0.5rem;">
-        <button type="submit" class="btn btn-primary">Aplicar</button>
-        <a href="{% url 'catalogo' %}" class="btn btn-secondary">Limpiar</a>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="{% url 'catalogo' %}" class="btn btn-secondary">Ver todo</a>
       </div>
     </div>
   </form>
@@ -62,19 +62,16 @@
           <div class="product-img-wrap">
             <img
               src="{% static prod.imagen %}"
-              alt="{% if 'real_' in prod.imagen %}Fotografía real de {{ prod.nombre }}{% else %}Imagen ilustrativa de presentación para {{ prod.nombre }}{% endif %}"
+              alt="{{ prod.nombre }} — {{ prod.categoria.nombre }}"
             >
-            <span class="img-origin-pill">
-              {% if 'real_' in prod.imagen %}Fotografía real W&amp;S{% else %}Imagen ilustrativa{% endif %}
-            </span>
           </div>
           <div class="product-body">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
               <span class="badge badge-madera">{{ prod.categoria.nombre }}</span>
               {% if prod.stock_disponible > 0 %}
-                <span class="badge badge-oliva">Stock: {{ prod.stock_disponible }}</span>
+                <span class="badge badge-oliva">Disponible</span>
               {% else %}
-                <span class="badge badge-burdeos">Sin stock</span>
+                <span class="badge badge-burdeos">Agotado temporalmente</span>
               {% endif %}
             </div>
             <h3>{{ prod.nombre }}</h3>
@@ -82,16 +79,16 @@
               {{ prod.descripcion }}
             </p>
             <p style="font-size: 0.84rem; color: var(--madera-oscura); margin: 0;">
-              Base recomendada: {{ prod.raciones_base }} persona(s) · Tamaños S / M / L
+              Ideal desde {{ prod.raciones_base }} persona(s) · Tamaños S / M / L
             </p>
             <div class="product-footer">
-              <span class="price-tag">{{ prod.precio_base }} €</span>
+              <span class="price-tag">Desde {{ prod.precio_base }} €</span>
               {% if prod.stock_disponible > 0 %}
                 <a class="btn btn-primary btn-sm" href="{% url 'personalizar' %}?producto={{ prod.id }}">
                   Personalizar
                 </a>
               {% else %}
-                <span class="badge badge-neutro">No disponible</span>
+                <span class="badge badge-neutro">Consultar fecha</span>
               {% endif %}
             </div>
           </div>
@@ -100,7 +97,7 @@
     </div>
   {% else %}
     <div class="card">
-      <p style="margin: 0;">No se han encontrado propuestas que coincidan con tu búsqueda.</p>
+      <p style="margin: 0;">No encontramos propuestas con ese filtro. Prueba otra búsqueda o explora todas las categorías.</p>
     </div>
   {% endif %}
 </div>

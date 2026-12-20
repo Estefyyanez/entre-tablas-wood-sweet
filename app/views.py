@@ -210,8 +210,8 @@ def personalizar_view(request: HttpRequest) -> HttpResponse:
                 _autorizar_pedido_en_sesion(request, pedido.codigo)
                 messages.success(
                     request,
-                    f"Solicitud {pedido.codigo} registrada correctamente. "
-                    "Ya puedes revisar tu resumen y descargar el comprobante PDF.",
+                    f"¡Gracias por elegir Wood & Sweet! Tu solicitud {pedido.codigo} "
+                    "ha quedado registrada. Ya puedes descargar tu resumen en PDF.",
                 )
                 return redirect("pedido_confirmacion", codigo=pedido.codigo)
             except NegocioError as exc:
@@ -383,18 +383,18 @@ def sobre_marca_view(request: HttpRequest) -> HttpResponse:
 
 
 def contacto_view(request: HttpRequest) -> HttpResponse:
-    """Informacion de contacto demostrativa y formulario validado con PRG."""
+    """Informacion de contacto y formulario de consulta validado con PRG."""
     if request.method == "POST":
         form = ContactoForm(request.POST)
         if form.is_valid():
             logger.info(
-                "Consulta recibida en formulario demo | asunto=%s",
+                "Consulta recibida en formulario de contacto | asunto=%s",
                 form.cleaned_data["asunto"],
             )
             messages.success(
                 request,
-                "Consulta registrada en el entorno de demostración. En este proyecto académico "
-                "no se realizan envíos reales de correo.",
+                "¡Gracias por escribirnos! Hemos recibido tu consulta y nos pondremos en "
+                "contacto contigo para ayudarte a preparar tu propuesta.",
             )
             return redirect("contacto")
         messages.error(request, "Revisa los campos marcados antes de enviar el formulario.")

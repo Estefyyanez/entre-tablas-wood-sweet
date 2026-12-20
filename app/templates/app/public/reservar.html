@@ -8,7 +8,7 @@
     <div>
       <h1 class="section-title">Reserva tu fecha</h1>
       <p class="section-subtitle">
-        Consulta los cupos diarios disponibles a partir del {{ fecha_minima|date:"d/m/Y" }}.
+        Consulta nuestra disponibilidad a partir del {{ fecha_minima|date:"d/m/Y" }} y selecciona el día ideal para tu celebración.
       </p>
     </div>
     <div style="display: flex; gap: 0.5rem;">
@@ -47,7 +47,7 @@
                         <strong style="font-size: 1.05rem;">{{ dia.fecha.day }}</strong>
                         <div style="margin-top: 0.25rem; font-size: 0.76rem;">
                           {% if dia.disponible %}
-                            <span class="badge badge-oliva">{{ dia.plazas_restantes }} libres</span>
+                            <span class="badge badge-oliva">Disponible</span>
                           {% else %}
                             <span class="badge badge-neutro">Cerrado</span>
                           {% endif %}
@@ -66,7 +66,7 @@
     </div>
 
     <aside class="card">
-      <h2 style="font-family: var(--font-serif); margin-top: 0;">Detalle de fecha</h2>
+      <h2 style="font-family: var(--font-serif); margin-top: 0;">Detalle del día</h2>
       {% if detalle_fecha %}
         <p>
           <strong>Fecha seleccionada:</strong> {{ detalle_fecha.fecha|date:"d/m/Y" }}
@@ -80,9 +80,6 @@
           {% endif %}
         </p>
         <p>{{ detalle_fecha.motivo }}</p>
-        <p style="font-size: 0.9rem; color: var(--chocolate-suave);">
-          Reservas registradas en esta jornada: {{ detalle_fecha.pedidos_ocupados }} / {{ detalle_fecha.capacidad_maxima }}.
-        </p>
         {% if detalle_fecha.disponible %}
           <a
             class="btn btn-primary"
@@ -93,13 +90,12 @@
         {% endif %}
       {% else %}
         <p style="color: var(--chocolate-suave);">
-          Haz clic en cualquier día disponible del calendario para ver sus plazas libres y saltar directamente
-          al configurador con la fecha preseleccionada.
+          Selecciona cualquier día disponible en el calendario para consultar sus franjas horarias y comenzar a crear tu tabla para esa fecha.
         </p>
       {% endif %}
 
       <hr style="border: 0; border-top: 1px solid var(--borde); margin: 1.25rem 0;">
-      <h3 style="font-family: var(--font-serif); margin: 0 0 0.5rem;">Franjas horarias</h3>
+      <h3 style="font-family: var(--font-serif); margin: 0 0 0.5rem;">Franjas horarias de entrega</h3>
       <ul style="padding-left: 1.15rem; margin: 0; color: var(--chocolate-suave);">
         {% for val, label in franjas %}
           <li>{{ label }}</li>
