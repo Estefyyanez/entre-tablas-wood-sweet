@@ -17,8 +17,9 @@ def obtener_resumen_por_categoria_sql(
 ) -> list[dict[str, Any]]:
     """Ejecuta una consulta SQL parametrizada con JOIN, COUNT, SUM y AVG por categoria.
 
-    Une las tablas app_categoria, app_producto, app_lineapedido y app_pedido
-    excluyendo pedidos cancelados para obtener estadisticas reales de actividad.
+    Agrupa primero por (categoria, pedido) mediante CTE para sumar exclusivamente
+    los subtotales de las lineas pertenecientes a cada categoria, evitando duplicidades
+    cuando un pedido tiene varias lineas o combina productos de distintas categorias.
     """
     filtros = ["p.estado != %s"]
     params: list[Any] = [Pedido.Estado.CANCELADO]
@@ -33,20 +34,30 @@ def obtener_resumen_por_categoria_sql(
     where_sql = " AND ".join(filtros)
 
     sql = f"""
+        WITH categoria_pedido AS (
+            SELECT
+                c.id AS categoria_id,
+                c.nombre AS categoria_nombre,
+                p.id AS pedido_id,
+                SUM(lp.cantidad) AS unidades_pedido_cat,
+                SUM(lp.subtotal) AS importe_productos_pedido_cat
+            FROM app_categoria c
+            INNER JOIN app_producto pr ON pr.categoria_id = c.id
+            INNER JOIN app_lineapedido lp ON lp.producto_id = pr.id
+            INNER JOIN app_pedido p ON p.id = lp.pedido_id
+            WHERE {where_sql}
+            GROUP BY c.id, c.nombre, p.id
+        )
         SELECT
-            c.id AS categoria_id,
-            c.nombre AS categoria_nombre,
-            COUNT(DISTINCT p.id) AS total_pedidos,
-            COALESCE(SUM(lp.cantidad), 0) AS unidades_vendidas,
-            COALESCE(SUM(p.importe_total), 0.00) AS importe_simulado,
-            COALESCE(ROUND(AVG(p.importe_total), 2), 0.00) AS ticket_medio
-        FROM app_categoria c
-        INNER JOIN app_producto pr ON pr.categoria_id = c.id
-        INNER JOIN app_lineapedido lp ON lp.producto_id = pr.id
-        INNER JOIN app_pedido p ON p.id = lp.pedido_id
-        WHERE {where_sql}
-        GROUP BY c.id, c.nombre
-        ORDER BY importe_simulado DESC, c.nombre ASC;
+            categoria_id,
+            categoria_nombre,
+            COUNT(pedido_id) AS total_pedidos,
+            COALESCE(SUM(unidades_pedido_cat), 0) AS unidades_solicitadas,
+            COALESCE(SUM(importe_productos_pedido_cat), 0.00) AS importe_productos,
+            COALESCE(ROUND(AVG(importe_productos_pedido_cat), 2), 0.00) AS ticket_medio_productos
+        FROM categoria_pedido
+        GROUP BY categoria_id, categoria_nombre
+        ORDER BY importe_productos DESC, categoria_nombre ASC;
     """
 
     with connection.cursor() as cursor:
@@ -57,8 +68,8 @@ def obtener_resumen_por_categoria_sql(
     resultados: list[dict[str, Any]] = []
     for fila in filas:
         registro = dict(zip(columnas, fila))
-        registro["importe_simulado"] = Decimal(str(registro["importe_simulado"]))
-        registro["ticket_medio"] = Decimal(str(registro["ticket_medio"]))
+        registro["importe_productos"] = Decimal(str(registro["importe_productos"]))
+        registro["ticket_medio_productos"] = Decimal(str(registro["ticket_medio_productos"]))
         resultados.append(registro)
     return resultados
 

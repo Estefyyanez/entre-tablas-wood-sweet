@@ -23,9 +23,9 @@
       <small>De {{ totales.total_pedidos }} totales ({{ totales.pedidos_cancelados }} cancelados)</small>
     </div>
     <div class="kpi-card">
-      <span class="badge badge-burdeos">Importe total simulado</span>
+      <span class="badge badge-burdeos">Importe de solicitudes activas</span>
       <div class="kpi-value">{{ totales.facturacion_simulada }} €</div>
-      <small>Ticket medio: {{ totales.ticket_medio }} € (sin cobro real)</small>
+      <small>Ticket medio de solicitudes: {{ totales.ticket_medio }} €</small>
     </div>
     <div class="kpi-card">
       <span class="badge badge-madera">Stock disponible</span>
@@ -33,9 +33,9 @@
       <small>En {{ productos_activos_total }} propuestas activas</small>
     </div>
     <div class="kpi-card">
-      <span class="badge badge-neutro">Comensales atendidos</span>
+      <span class="badge badge-neutro">Comensales previstos</span>
       <div class="kpi-value">{{ totales.comensales_totales }}</div>
-      <small>Suma de comensales en pedidos activos</small>
+      <small>Suma de comensales en solicitudes activas</small>
     </div>
   </div>
 
@@ -92,18 +92,19 @@
       Informe SQL JOIN por categoría (COUNT, SUM y AVG)
     </h2>
     <p class="section-subtitle" style="margin-bottom: 0.85rem;">
-      Consulta SQL parametrizada uniendo <code>app_categoria</code>, <code>app_producto</code>,
-      <code>app_lineapedido</code> y <code>app_pedido</code> (excluyendo cancelados).
+      Consulta SQL parametrizada sobre <code>app_categoria</code>, <code>app_producto</code>,
+      <code>app_lineapedido</code> y <code>app_pedido</code> (excluyendo cancelados). Los importes corresponden
+      únicamente a los subtotales de productos por categoría, sin atribuir ajustes ni extras globales del pedido.
     </p>
     <div class="table-responsive">
       <table class="data-table">
         <thead>
           <tr>
             <th scope="col">Categoría</th>
-            <th scope="col">Pedidos distintos (COUNT)</th>
+            <th scope="col">Solicitudes distintas (COUNT)</th>
             <th scope="col">Unidades (SUM)</th>
-            <th scope="col">Importe simulado (SUM)</th>
-            <th scope="col">Ticket medio (AVG)</th>
+            <th scope="col">Importe de productos (SUM)</th>
+            <th scope="col">Ticket medio productos (AVG)</th>
           </tr>
         </thead>
         <tbody>
@@ -111,12 +112,12 @@
             <tr>
               <td><strong>{{ c.categoria_nombre }}</strong></td>
               <td>{{ c.total_pedidos }}</td>
-              <td>{{ c.unidades_vendidas }}</td>
-              <td>{{ c.importe_simulado }} €</td>
-              <td>{{ c.ticket_medio }} €</td>
+              <td>{{ c.unidades_solicitadas }}</td>
+              <td>{{ c.importe_productos }} €</td>
+              <td>{{ c.ticket_medio_productos }} €</td>
             </tr>
           {% empty %}
-            <tr><td colspan="5">Todavía no hay ventas simuladas registradas.</td></tr>
+            <tr><td colspan="5">Todavía no hay solicitudes activas registradas.</td></tr>
           {% endfor %}
         </tbody>
       </table>

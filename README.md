@@ -59,7 +59,7 @@ python manage.py runserver
 ## 4. Ejecución de pruebas y comprobaciones
 
 ```powershell
-# Ejecutar suite completa (19 pruebas automatizadas sobre SQLite aislado)
+# Ejecutar suite completa (22 pruebas automatizadas sobre SQLite aislado)
 pytest -v
 
 # Verificar estilo PEP 8
@@ -92,7 +92,7 @@ ENTRE_TABLAS/
 │   ├── management/commands/ # seed_demo.py idempotente
 │   ├── templates/app/       # Plantillas públicas, gestión y errores 404/500
 │   └── static/app/          # CSS, JS, logo transparente y fotografías/vídeo reales de Wood & Sweet
-├── tests/                   # 19 pruebas reales con pytest-django
+├── tests/                   # 22 pruebas reales con pytest-django
 ├── sql/
 │   ├── schema.sql           # DDL real exportado desde SQLite
 │   └── consultas_evaluacion.sql
@@ -114,7 +114,6 @@ ENTRE_TABLAS/
 - [06. Arquitectura, Excepciones, Logging, Seguridad y Accesibilidad](docs/06_arquitectura.md)
 - [07. Evidencias de Pruebas Automatizadas](docs/07_pruebas.md)
 - [08. Manual de Usuario](docs/08_manual_usuario.md)
-- [09. Guion de Defensa Oral y Preguntas Difíciles](docs/09_guion_defensa.md)
 - [10. Preparación para GitHub y Render](docs/10_despliegue.md)
 - Diagramas visuales: [`er_modelo_relacional.svg`](docs/uml/er_modelo_relacional.svg) · [`uml_casos_uso.svg`](docs/uml/uml_casos_uso.svg) · [`uml_clases.svg`](docs/uml/uml_clases.svg) · [`uml_secuencia.svg`](docs/uml/uml_secuencia.svg)
 
@@ -122,10 +121,10 @@ ENTRE_TABLAS/
 
 ## 7. Despliegue en Render y limitaciones
 
-Consulta [docs/10_despliegue.md](docs/10_despliegue.md). En el plan gratuito de Render el sistema de archivos es efímero, por lo que los pedidos y cambios realizados en vivo **no persisten entre reinicios o redespliegues**. Tanto `build.sh` como el `startCommand` ejecutan `migrate --no-input` y `seed_demo` de forma idempotente para restaurar el estado demostrable y el acceso administrativo (`DEMO_ADMIN_USER` / `DEMO_ADMIN_PASSWORD`) automáticamente tras cada reinicio. Opcionalmente, en un plan de pago con Persistent Disk basta configurar `DJANGO_SQLITE_PATH=/var/data/db.sqlite3`.
+Consulta [docs/10_despliegue.md](docs/10_despliegue.md). En el plan gratuito de Render el sistema de archivos es efímero, por lo que los pedidos y cambios realizados en vivo **no persisten entre reinicios o redespliegues**. El Build Command `bash build.sh` ejecuta `collectstatic --no-input`, `migrate --no-input` y `seed_demo` de forma idempotente, y el arranque en producción utiliza `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4`. Opcionalmente, en un plan de pago con Persistent Disk basta configurar `DJANGO_SQLITE_PATH=/var/data/db.sqlite3`.
 
 ## 8. Créditos y enlaces de publicación
 
 - **Material gráfico y audiovisual original:** Logotipos, fotografías reales de producto y vídeo cedidos por **Wood & Sweet — Sabores y Momentos** (conservando su logotipo original sin rediseño).
-- **Repositorio GitHub público:** *(Pendiente de publicación por el autor)*
-- **URL pública en Render:** *(Pendiente de despliegue por el autor)*
+- **Repositorio GitHub público:** [https://github.com/Estefyyanez/entre-tablas-wood-sweet](https://github.com/Estefyyanez/entre-tablas-wood-sweet)
+- **URL pública en Render:** [https://entre-tablas-wood-sweet.onrender.com](https://entre-tablas-wood-sweet.onrender.com)

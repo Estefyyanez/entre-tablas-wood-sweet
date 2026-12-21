@@ -3,11 +3,11 @@ sequenceDiagram
     actor Cliente
     participant Vista as "personalizar_view (views.py)"
     participant Form as "PersonalizadorPedidoForm"
-    participant OrderSvc as "order_service.crear_pedido"
+    participant OrderSvc as "order_service"
     participant AvailSvc as "availability_service"
     participant PriceSvc as "pricing_service"
-    participant DB as "SQLite (transaction.atomic)"
-    participant PdfSvc as "pdf_service.generar_pdf_pedido"
+    participant DB as "SQLite (@transaction.atomic)"
+    participant PdfSvc as "pdf_service"
 
     Cliente->>Vista: POST /personalizar/ (seleccion, fecha, extras, datos)
     Vista->>Form: is_valid()
@@ -17,27 +17,40 @@ sequenceDiagram
     else Formulario valido
         Vista->>OrderSvc: crear_pedido(...)
         activate OrderSvc
+        Note over OrderSvc,DB: _ejecutar_con_reintento_sqlite (hasta 5 intentos ante bloqueo transitorio)
+        OrderSvc->>DB: BEGIN (@transaction.atomic en _crear_pedido_atomico)
         OrderSvc->>AvailSvc: validar_disponibilidad_reserva(fecha, franja)
-        alt Fecha bloqueada o cupo completo
+        alt Fecha bloqueada o sin cupo inicial
             AvailSvc-->>OrderSvc: ReservaNoDisponibleError
+            OrderSvc->>DB: ROLLBACK
             OrderSvc-->>Vista: ReservaNoDisponibleError
-            Vista-->>Cliente: Mensaje de error controlado (sin cambios en BD)
-        else Fecha disponible
-            OrderSvc->>DB: SELECT ... FOR UPDATE Producto y Extras
-            alt Stock insuficiente
-                OrderSvc-->>Vista: StockInsuficienteError (rollback)
+            Vista-->>Cliente: Mensaje controlado sin cambios en BD
+        else Fecha habilitada
+            OrderSvc->>DB: UPDATE app_producto SET stock = stock - N WHERE stock >= N (F())
+            alt Stock de producto o extra insuficiente (0 filas afectadas)
+                DB-->>OrderSvc: 0 filas actualizadas
+                OrderSvc->>DB: ROLLBACK
+                OrderSvc-->>Vista: StockInsuficienteError
                 Vista-->>Cliente: Mensaje amigable sin descontar stock
-            else Stock suficiente
+            else Stock reservado atomicamente
                 OrderSvc->>PriceSvc: calcular_presupuesto(...)
                 PriceSvc-->>OrderSvc: PresupuestoDetalle verificado
-                OrderSvc->>DB: INSERT Pedido, LineaPedido, PedidoExtra + UPDATE stock
-                DB-->>OrderSvc: COMMIT
-                OrderSvc-->>Vista: Pedido creado (codigo unico)
-                deactivate OrderSvc
-                Vista-->>Cliente: HTTP 302 Redirect -> /pedido/{codigo}/ (PRG)
-                Cliente->>Vista: GET /pedido/{codigo}/pdf/
-                Vista->>PdfSvc: generar_pdf_pedido(pedido)
-                PdfSvc-->>Cliente: Descarga PDF (application/pdf)
+                OrderSvc->>DB: INSERT app_pedido (stock_descontado=True)
+                OrderSvc->>DB: SELECT COUNT(*) pedidos activos en fecha_reserva
+                alt Cupo diario superado tras bloqueo de escritura
+                    OrderSvc->>DB: ROLLBACK (restaura stock y pedido)
+                    OrderSvc-->>Vista: ReservaNoDisponibleError
+                    Vista-->>Cliente: Mensaje de cupo completo
+                else Cupo valido
+                    OrderSvc->>DB: INSERT app_lineapedido y app_pedidoextra
+                    OrderSvc->>DB: COMMIT
+                    OrderSvc-->>Vista: Pedido creado (codigo unico)
+                    deactivate OrderSvc
+                    Vista-->>Cliente: HTTP 302 Redirect -> /pedido/{codigo}/ (PRG)
+                    Cliente->>Vista: GET /pedido/{codigo}/pdf/
+                    Vista->>PdfSvc: generar_pdf_pedido(pedido)
+                    PdfSvc-->>Cliente: Descarga PDF (application/pdf)
+                end
             end
         end
     end

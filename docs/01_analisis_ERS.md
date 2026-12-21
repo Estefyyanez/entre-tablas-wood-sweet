@@ -25,13 +25,13 @@ El sistema funciona como demostrador comercial sin pasarela de pagos electrónic
 | **RF-03** | Cálculo de presupuesto en servidor | Calcular en Python (`pricing_service.py`) el precio base, ajuste por tamaño/comensales, extras y total sin confiar en importes del cliente. |
 | **RF-04** | Calendario y control de cupos | Consultar disponibilidad diaria, bloquear fechas pasadas o cerradas y respetar el límite de reservas por jornada. |
 | **RF-05** | Creación transaccional de pedido | Registrar `Pedido`, `LineaPedido` y `PedidoExtra` dentro de `transaction.atomic()` descontando stock de forma consistente. |
-| **RF-06** | Comprobante PDF descargable | Generar un PDF maquetado con ReportLab (`pdf_service.py`) que incluya logo Wood & Sweet, código único, desglose y aviso demostrativo. |
+| **RF-06** | Comprobante PDF descargable | Generar un PDF comercial maquetado con ReportLab (`pdf_service.py`) titulado *"Resumen de solicitud de pedido"* con el logotipo de Wood & Sweet, número de referencia, datos del cliente, fecha solicitada, productos y desglose económico, estado real del pedido, mensaje de agradecimiento y aclaración expresa de que *"Solicitud pendiente de confirmación. Este documento no acredita el pago ni constituye una factura."* |
 | **RF-07** | Consulta privada de pedido propio | Permitir recuperar un pedido únicamente con `codigo` + `email_contacto` o sesión autorizada sin exponer pedidos ajenos. |
 | **RF-08** | Autenticación del panel privado | Proteger todas las rutas `/gestion/...` mediante login Django y verificación `is_staff`. |
 | **RF-09** | CRUD completo de catálogo | Alta, consulta, edición y eliminación/desactivación segura de categorías, productos, extras y reglas de disponibilidad. |
 | **RF-10** | Gestión de estados y cancelación | Permitir transiciones `PENDIENTE -> CONFIRMADO -> EN_PREPARACION -> PREPARADO -> ENTREGADO` y cancelación con restauración única de stock. |
 | **RF-11** | Analítica SQL con JOIN y agregaciones | Mostrar en el panel métricas obtenidas mediante consultas SQL parametrizadas (`JOIN`, `COUNT`, `SUM`, `AVG`). |
-| **RF-12** | Páginas informativas y contacto | Ofrecer páginas de inicio, identidad Wood & Sweet (con vídeo real) y contacto demostrativo validado. |
+| **RF-12** | Páginas informativas y contacto | Ofrecer la portada comercial, la sección *Sobre Wood & Sweet* (con logotipo original, vídeo y galería curada) y la página de contacto con formulario validado en servidor bajo patrón PRG (sin envío automático de correo). |
 
 ## 4. Requisitos no funcionales (FURPS+)
 

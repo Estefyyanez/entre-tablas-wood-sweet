@@ -5,8 +5,8 @@
 - [`requirements.txt`](../requirements.txt): Incluye `Django`, `gunicorn`, `whitenoise`, `reportlab`, `Pillow`, `python-dotenv`, `pytest`, `pytest-django`, `flake8`.
 - [`build.sh`](../build.sh): Instala dependencias, compila estáticos (`collectstatic --no-input`), aplica migraciones (`migrate --no-input`) y carga datos iniciales (`seed_demo`).
 - [`render.yaml`](../render.yaml): Configura el servicio web Python 3.12 en plan gratuito (`free`):
-  - **Build Command:** `./build.sh`
-  - **Start Command:** `python manage.py migrate --no-input && python manage.py seed_demo && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4`
+  - **Build Command:** `bash build.sh` (instala dependencias de `requirements.txt`, compila estáticos con `collectstatic --no-input`, ejecuta `migrate --no-input` y carga datos iniciales de forma idempotente con `seed_demo`).
+  - **Start Command:** `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4`
 - [`.gitignore`](../.gitignore): Excluye `.venv`, `.env`, `db.sqlite3`, `logs/`, `staticfiles/`, `__pycache__/` y `ENTRE_TABLAS_PARA_GITHUB/`.
 - [`.env.example`](../.env.example): Plantilla segura sin credenciales reales.
 
@@ -33,20 +33,21 @@ Configurar en el panel de **Environment** de Render (nunca en GitHub):
 
 ### Solución académica reproducible en Plan Gratuito (`free`)
 1. El plan gratuito de Render utiliza **sistema de archivos efímero** y suspende el servicio tras inactividad.
-2. Por ello, tanto `build.sh` como el `startCommand` ejecutan de forma idempotente:
+2. Durante el despliegue, el Build Command `bash build.sh` ejecuta de forma reproducible e idempotente:
+   - `python manage.py collectstatic --no-input`
    - `python manage.py migrate --no-input`
    - `python manage.py seed_demo`
-3. **Tras cada reinicio o redespliegue:** SQLite se inicializa automáticamente con todas las tablas, 5 categorías, 14 productos, 9 extras, 6 pedidos de muestra y el usuario administrador definido en `DEMO_ADMIN_USER` / `DEMO_ADMIN_PASSWORD` (actualizando la contraseña si cambió en entorno).
-4. **Durante la ejecución normal del servicio:** Los pedidos nuevos, cambios de estado, edición de productos y variaciones de stock se mantienen operativos y consistentes con `PRAGMA journal_mode = WAL`, `timeout = 20` y `--workers 1 --threads 4` en Gunicorn.
+3. **Tras cada despliegue:** SQLite queda inicializada con todas las tablas, 5 categorías, 14 productos, 9 extras, pedidos de muestra y el usuario administrador definido en `DEMO_ADMIN_USER` / `DEMO_ADMIN_PASSWORD`.
+4. **Durante la ejecución normal del servicio:** Los pedidos nuevos, cambios de estado, edición de productos y variaciones de stock se mantienen operativos y consistentes con `PRAGMA journal_mode = WAL`, `timeout = 20` y `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4`.
 
 > [!WARNING]
-> **Limitación expresa de persistencia en plan gratuito:** En el plan gratuito de Render, **los datos creados o modificados en vivo NO persisten entre reinicios, suspensiones prolongadas o nuevos despliegues**. Al volver a arrancar el contenedor, el sistema recupera automáticamente el estado inicial de demostración mediante `migrate` + `seed_demo`.
+> **Limitación expresa de persistencia en plan gratuito:** En el plan gratuito de Render, **los datos creados o modificados en vivo NO persisten entre reinicios, suspensiones prolongadas o nuevos despliegues**. Al reconstruirse o reiniciarse el servicio, los cambios locales sobre SQLite se pierden y se parte de los datos iniciales generados por `bash build.sh`.
 
 ### Alternativa con persistencia real (Servicio de pago con Persistent Disk)
 Si en el futuro se contrata un plan de Render compatible con **Persistent Disk**:
 1. Montar un disco persistente en `/var/data`.
 2. Definir `DJANGO_SQLITE_PATH=/var/data/db.sqlite3` en las variables de entorno.
-3. Como `startCommand` ejecuta `migrate` y `seed_demo` idempotente en arranque (cuando el disco ya está montado), la primera ejecución creará la base en `/var/data/db.sqlite3` y los reinicios posteriores conservarán pedidos y cambios previos sin sobrescribirlos.
+3. Ejecutar `python manage.py migrate --no-input && python manage.py seed_demo` al inicializar el disco montado y arrancar con `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4`, conservando pedidos y cambios previos sin sobrescribirlos.
 
 ## 4. Seguridad y concurrencia SQLite verificadas
 

@@ -26,5 +26,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Carpeta de exportacion GitHub y capturas locales
+# Carpeta de exportacion GitHub, capturas locales y guion privado de defensa
 ENTRE_TABLAS_PARA_GITHUB/
+docs/09_guion_defensa.md

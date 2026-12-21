@@ -4,6 +4,8 @@ classDiagram
         +str nombre
         +str slug
         +str descripcion
+        +str icono
+        +str imagen_destacada
         +int orden
         +bool activo
         +__str__() str
@@ -14,11 +16,14 @@ classDiagram
         +Categoria categoria
         +str nombre
         +str slug
+        +str descripcion
         +Decimal precio_base
         +int stock_disponible
-        +int raciones_base
+        +str imagen
         +bool es_personalizable
+        +int raciones_base
         +bool activo
+        +datetime creado_en
         +__str__() str
     }
 
@@ -26,6 +31,7 @@ classDiagram
         +int id
         +str nombre
         +str tipo
+        +str descripcion
         +Decimal precio
         +int stock_disponible
         +bool activo
@@ -38,6 +44,7 @@ classDiagram
         +int capacidad_maxima
         +bool bloqueado
         +str nota
+        +__str__() str
     }
 
     class Pedido {
@@ -45,17 +52,22 @@ classDiagram
         +str codigo
         +str nombre_cliente
         +str email_contacto
+        +str telefono_contacto
         +date fecha_reserva
         +str franja_horaria
         +str tamano
         +int numero_comensales
+        +str ocasion_especial
         +str estado
         +Decimal importe_base
         +Decimal ajuste_tamano
         +Decimal importe_extras
         +Decimal importe_total
         +bool stock_descontado
-        +observaciones str
+        +str observaciones
+        +datetime creado_en
+        +datetime actualizado_en
+        +__str__() str
     }
 
     class LineaPedido {
@@ -65,6 +77,7 @@ classDiagram
         +int cantidad
         +Decimal precio_unitario
         +Decimal subtotal
+        +__str__() str
     }
 
     class PedidoExtra {
@@ -74,22 +87,24 @@ classDiagram
         +int cantidad
         +Decimal precio_unitario
         +Decimal subtotal
+        +__str__() str
     }
 
     class PricingService {
-        +calcular_presupuesto(producto, tamano, numero_comensales, cantidad_tablas, extras) PresupuestoDetalle
+        +calcular_presupuesto(producto, tamano, numero_comensales, cantidad_tablas, extras_seleccionados) PresupuestoDetalle
     }
 
     class AvailabilityService {
+        +obtener_fecha_minima_reserva() date
         +consultar_disponibilidad_fecha(fecha) EstadoDia
-        +validar_disponibilidad_reserva(fecha, franja) EstadoDia
+        +validar_disponibilidad_reserva(fecha, franja_horaria) EstadoDia
         +obtener_calendario_mes(anio, mes) list
     }
 
     class OrderService {
         +generar_codigo_pedido() str
         +crear_pedido(...) Pedido
-        +cambiar_estado_pedido(pedido_id, nuevo_estado) Pedido
+        +cambiar_estado_pedido(pedido_id, nuevo_estado, observacion_interna) Pedido
     }
 
     class PdfService {
@@ -100,6 +115,8 @@ classDiagram
         +obtener_resumen_por_categoria_sql(fecha_desde, fecha_hasta) list
         +obtener_metricas_por_estado_sql() list
         +obtener_totales_globales_sql() dict
+        +obtener_actividad_por_fecha(dias) list
+        +buscar_pedidos_filtrados(...) QuerySet
     }
 
     Categoria "1" --> "0..*" Producto : agrupa
@@ -107,6 +124,8 @@ classDiagram
     Producto "1" <-- "0..*" LineaPedido : referencia
     Pedido "1" *-- "0..*" PedidoExtra : incluye
     Extra "1" <-- "0..*" PedidoExtra : referencia
+    AvailabilityService ..> DisponibilidadFecha : consulta
+    AvailabilityService ..> Pedido : cuenta cupos
     OrderService ..> PricingService : usa
     OrderService ..> AvailabilityService : valida
     OrderService ..> Pedido : persiste atomicamente

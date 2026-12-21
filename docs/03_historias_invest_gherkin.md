@@ -34,12 +34,12 @@
 - **Criterios de aceptación:** Si falla la validación o la BD, se hace rollback completo y el stock no cambia.  
 - **Relación:** RF-05 · `tests/test_services_transactions.py::test_rollback_atomico_ante_fallo_interno`
 
-### HU-05 · Descargar comprobante PDF del pedido
+### HU-05 · Descargar comprobante PDF de solicitud de pedido
 - **Como** cliente,  
-- **Quiero** descargar un PDF con mi código de solicitud, fecha, desglose y observaciones,  
-- **Para** conservar un resumen claro y presentable de mi encargo simulado.  
+- **Quiero** descargar un PDF con el resumen de mi solicitud de pedido, referencia, fecha, estado y desglose,  
+- **Para** conservar un comprobante claro y presentable mientras el equipo confirma mi encargo.  
 - **Prioridad:** Alta · **Estimación:** 5 puntos  
-- **Criterios de aceptación:** El archivo descargado tiene cabecera `%PDF-`, incluye logotipo Wood & Sweet, desglose completo y aviso de demostración sin cobro.  
+- **Criterios de aceptación:** El archivo descargado tiene cabecera `%PDF-`, incluye el logotipo de Wood & Sweet, el título *"Resumen de solicitud de pedido"*, número de referencia, datos del cliente, fecha solicitada, productos y desglose del importe, estado real del pedido, mensaje de agradecimiento y la aclaración expresa de que *"Solicitud pendiente de confirmación. Este documento no acredita el pago ni constituye una factura."*  
 - **Relación:** RF-06 · `tests/test_views_security_pdf.py::test_flujo_completo_configurador_prg_y_pdf`
 
 ### HU-06 · Proteger la privacidad de pedidos frente a terceros
